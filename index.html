@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    MERCADINHO LEAL — DEPLOY NO GITHUB PAGES, RENDER (NODE.JS) E SUPABASE:
+    1. GitHub Pages: publique este arquivo como index.html na branch main.
+    2. Supabase Realtime: use o SQL na aba "Cloud / Sync" do Painel Admin para criar tabelas e RLS.
+    3. Render (Node.js): configure a URL do backend/API em Cloud / Sync para sincronizar pedidos e estoque.
+    AVISO DE SEGURANÇA: A autenticação local é apenas para demonstração client-side.
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mercadinho Leal — Proprietário: Fredson Leal</title>
+
+  <style>
+    :root {
+      --leal-red: #E50914;
+      --leal-red-dark: #A8060E;
+      --leal-yellow: #FFD600;
+      --leal-yellow-dark: #D9A700;
+      --leal-blue: #0D2B8C;
+      --leal-blue-dark: #071A59;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #CBD5E1;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(7, 26, 89, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: var(--leal-blue); border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--leal-red); }
+
+    /* Toast */
+    #toastContainer {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .toast-success { background: #15803D; color: #fff; }
+    .toast-error { background: var(--leal-red); color: #fff; }
+    .toast-info { background: var(--leal-blue); color: #fff; }
+    .toast-warn { background: var(--leal-yellow); color: var(--leal-blue-dark); border: 2px solid var(--leal-red); }
+
+    /* Split-screen Login (fiel à captura aprovada) */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--leal-blue-dark);
+    }
+    @media (min-width: 1024px) {
+      .login-screen { flex-direction: row; }
+    }
+
+    .login-left {
+      position: relative;
+      flex: 1;
+      min-height: 340px;
+      padding: 28px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: linear-gradient(115deg, var(--leal-blue-dark) 0%, var(--leal-blue) 46%, var(--leal-red) 100%);
+    }
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--leal-yellow);
+      color: var(--leal-blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+    .encarte-shadow {
+      text-shadow: 2px 2px 0 var(--leal-blue-dark), -1px -1px 0 var(--leal-blue-dark), 0 6px 16px rgba(0,0,0,0.42);
+    }
+
+    .slogan-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 0;
+    }
+    .slogan-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .slogan-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      animation: sloganFloat 4.4s ease-in-out infinite;
+    }
+    .pill-yellow { background: var(--leal-yellow); color: var(--leal-blue-dark); border: 2px solid #fff; }
+    .pill-red { background: var(--leal-red); color: #fff; border: 2px solid var(--leal-yellow); animation-delay: 0.9s; }
+    .pill-white { background: #fff; color: var(--leal-blue-dark); border: 2px solid var(--leal-red); animation-delay: 1.7s; }
+    @keyframes sloganFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.2deg); }
+    }
+
+    .login-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+    }
+    .login-box {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Palco do Carrinho Animado */
+    .cart-stage {
+      perspective: 1000px;
+      position: relative;
+      width: 100%;
+      height: 158px;
+      border-radius: 18px;
+      border: 2px solid var(--leal-yellow);
+      background: radial-gradient(ellipse at 50% 35%, rgba(255, 214, 0, 0.34) 0%, rgba(13, 43, 140, 0.08) 60%, #ffffff 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .cart-track {
+      position: absolute;
+      bottom: 8px;
+      left: -20%;
+      width: 140%;
+      height: 26px;
+      transform: rotateX(70deg);
+      background: repeating-linear-gradient(90deg, rgba(13,43,140,0.24) 0 24px, transparent 24px 66px);
+      border-top: 2px solid rgba(13,43,140,0.25);
+      animation: trackMove 0.75s linear infinite;
+    }
+    @keyframes trackMove {
+      from { background-position-x: 0; }
+      to { background-position-x: -66px; }
+    }
+    .cart-shadow {
+      position: absolute;
+      bottom: 12px;
+      width: 170px;
+      height: 13px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse, rgba(7,26,89,0.42) 0%, transparent 75%);
+    }
+    .cart-rig {
+      position: relative;
+      width: 225px;
+      height: 142px;
+      z-index: 2;
+      animation: cartIdle 2.5s ease-in-out infinite;
+    }
+    @keyframes cartIdle {
+      0%, 100% { transform: translateY(-2px) translateX(-3px); }
+      50% { transform: translateY(-6px) translateX(4px); }
+    }
+    .cart-push-exit {
+      animation: cartPushExit 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    @keyframes cartPushExit {
+      0% { transform: translateX(0) scale(1); opacity: 1; }
+      25% { transform: translateX(-18px) rotate(-3deg); opacity: 1; }
+      100% { transform: translateX(460px) translateY(-10px) rotate(6deg) scale(1.06); opacity: 0; }
+    }
+    .wheel-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wheelSpin 0.65s linear infinite;
+    }
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Seletor de Perfil */
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 16px;
+    }
+    .role-btn {
+      padding: 11px 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 13px;
+      background: transparent;
+      color: #334155;
+      transition: 0.2s;
+    }
+    .role-btn.active-client { background: var(--leal-blue); color: #fff; box-shadow: var(--shadow); }
+    .role-btn.active-admin { background: var(--leal-red); color: #fff; box-shadow: var(--shadow); }
+
+    /* Cards, Inputs e Botões */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    .input:focus { border-color: var(--leal-blue); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-red { background: linear-gradient(90deg, var(--leal-red), var(--leal-red-dark)); color: #fff; }
+    .btn-blue { background: var(--leal-blue); color: #fff; }
+    .btn-yellow { background: var(--leal-yellow); color: var(--leal-blue-dark); }
+    .btn-green { background: #15803D; color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: var(--text); }
+
+    /* Link de convite compacto (sem blob:) */
+    .invite-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px dashed var(--leal-blue);
+    }
+    .invite-strip.admin-mode { border-color: var(--leal-red); background: #fef2f2; }
+    .invite-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 900; color: var(--leal-blue-dark); }
+    .invite-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; }
+    .invite-url {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--leal-blue-dark);
+    }
+
+    /* Header & Marquee */
+    header.app-header { position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow); }
+    .top-bar {
+      background: var(--leal-blue-dark);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .social-row { display: flex; align-items: center; gap: 8px; }
+    .social-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .marquee-wrap {
+      background: var(--leal-yellow);
+      border-top: 2px solid var(--leal-red);
+      border-bottom: 2px solid var(--leal-red);
+      overflow: hidden;
+      padding: 6px 0;
+    }
+    .marquee-track { display: flex; width: max-content; gap: 8px; animation: marqueeAnim 8s linear infinite; }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marqueeAnim { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .marquee-item { display: inline-flex; align-items: center; gap: 8px; color: var(--leal-blue-dark); font-weight: 900; font-size: 13px; text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(90deg, var(--leal-red), var(--leal-red-dark), var(--leal-blue-dark));
+      color: #fff;
+      padding: 22px 16px;
+      border-bottom: 4px solid var(--leal-yellow);
+    }
+    .hero-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-tag { padding: 8px 12px; border-radius: 12px; font-weight: 900; font-size: 12px; border: 2px solid #fff; }
+
+    /* Sidebar */
+    .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 295px;
+      max-width: 86vw;
+      background: var(--leal-blue-dark);
+      color: #fff;
+      z-index: 60;
+      transform: translateX(-100%);
+      transition: transform 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      border-right: 4px solid var(--leal-yellow);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; border: none; background: transparent; color: #fff; font-weight: 700; font-size: 14px; }
+    .nav-btn:hover { background: var(--leal-blue); }
+
+    /* Vitrine Categorias */
+    main { max-width: 1280px; margin: 0 auto; padding: 20px 14px 48px; min-height: 60vh; }
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .cat-pill {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--leal-blue-dark);
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .cat-pill.active { background: var(--leal-red); color: #fff; border-color: var(--leal-yellow); }
+    .cat-head {
+      margin: 18px 0 10px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--leal-blue-dark), var(--leal-blue));
+      color: #fff;
+      border-left: 6px solid var(--leal-yellow);
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .product-card { background: #fff; border-radius: 20px; border: 2px solid var(--leal-yellow); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 16px rgba(0,0,0,0.06); }
+    .product-card.low-stock { border-color: var(--leal-red); }
+    .product-img-wrap { position: relative; height: 170px; background: #f8fafc; }
+    .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stock-pill { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; background: var(--leal-blue-dark); color: var(--leal-yellow); }
+    .product-card.low-stock .stock-pill { background: var(--leal-red); color: #fff; }
+    .cat-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: var(--leal-blue-dark); font-size: 10px; font-weight: 800; border: 1px solid #bfdbfe; }
+
+    /* Admin */
+    .adm-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+    .adm-tab { padding: 9px 13px; border-radius: 12px; border: none; font-weight: 800; font-size: 12px; background: #e2e8f0; color: #334155; }
+    .adm-tab.active { background: var(--leal-blue); color: #fff; }
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); background: #fff; }
+    table { width: 100%; border-collapse: collapse; min-width: 840px; font-size: 13px; }
+    th { background: var(--leal-blue-dark); color: #fff; text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; padding: 12px 14px; text-align: left; white-space: nowrap; }
+    td { padding: 12px 14px; border-top: 1px solid #e2e8f0; vertical-align: middle; }
+    td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.nowrap, th.nowrap { white-space: nowrap; }
+    tr.overdue { background: #fef2f2; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .kpi-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 22px; font-weight: 900; margin-top: 4px; color: var(--leal-blue-dark); }
+
+    .empty-box { background: #fff; border: 2px dashed var(--border); border-radius: 18px; padding: 32px 18px; text-align: center; color: var(--muted); }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { background: #fff; border-radius: 22px; width: 100%; max-width: 1020px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .modal-head { background: var(--leal-red); color: #fff; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; font-weight: 900; }
+    .modal-body { padding: 16px; overflow: auto; }
+
+    .alarm-pulse { animation: alarmPulse 1.7s infinite; }
+    @keyframes alarmPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(229,9,20,0.75); } 50% { box-shadow: 0 0 0 9px rgba(229,9,20,0); } }
+
+    footer { background: var(--leal-blue-dark); color: #fff; border-top: 4px solid var(--leal-yellow); padding: 24px 16px; text-align: center; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; inset: 0; background: #fff; color: #000; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastContainer" aria-live="polite"></div>
+
+  <!-- TELA DE LOGIN (LAYOUT APROVADO) -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-left">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand-badge">🛒</div>
+        <div>
+          <div class="encarte-shadow" style="font-size:24px;font-weight:900;color:var(--leal-yellow);letter-spacing:0.02em;">MERCADINHO LEAL</div>
+          <div style="font-size:13px;font-weight:800;">Proprietário: Fredson Leal</div>
+        </div>
+      </div>
+
+      <div class="slogan-stage" aria-label="Frases promocionais dos encartes">
+        <div class="slogan-row">
+          <span class="slogan-pill pill-yellow">⭐ Qualidade, Variedade e Preço Justo!</span>
+        </div>
+        <div class="slogan-row">
+          <span class="slogan-pill pill-red">🛒 Aqui você encontra o que precisa, com economia!</span>
+        </div>
+        <div class="slogan-row">
+          <span class="slogan-pill pill-white">👨‍👩‍👧‍👦 As melhores marcas para sua família!</span>
+        </div>
+        <div class="slogan-row">
+          <span class="slogan-pill pill-yellow">🔥 Tudo o que você precisa, em um só lugar!</span>
+          <span class="slogan-pill pill-red">❤️ Sempre com você!</span>
+        </div>
+        <div class="slogan-row">
+          <span class="slogan-pill pill-white">🍺 Cervejas Geladas para sua Festa!</span>
+        </div>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--leal-yellow);">
+        🔒 Acesso separado para Cliente / Usuário e Administrador
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="login-box">
+        <div class="cart-stage">
+          <div class="cart-track"></div>
+          <div class="cart-shadow"></div>
+          <div id="cartRig" class="cart-rig">
+            <svg viewBox="0 0 260 180" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fafc"/>
+                  <stop offset="50%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+                <linearGradient id="redH" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ff2e38"/>
+                  <stop offset="100%" stop-color="#990008"/>
+                </linearGradient>
+              </defs>
+              <rect x="92" y="42" width="26" height="48" rx="6" fill="#0D2B8C" stroke="#FFD600" stroke-width="2"/>
+              <rect x="122" y="34" width="32" height="58" rx="5" fill="#FFD600" stroke="#E50914" stroke-width="2"/>
+              <rect x="158" y="46" width="28" height="44" rx="8" fill="#E50914" stroke="#fff" stroke-width="1.5"/>
+              <polygon points="62,56 205,52 190,108 78,110" fill="rgba(255,255,255,0.22)" stroke="url(#chrome)" stroke-width="6" stroke-linejoin="round"/>
+              <line x1="66" y1="74" x2="199" y2="70" stroke="url(#chrome)" stroke-width="3.5"/>
+              <line x1="72" y1="92" x2="195" y2="88" stroke="url(#chrome)" stroke-width="3.5"/>
+              <path d="M 38 40 L 62 56" stroke="url(#chrome)" stroke-width="7" stroke-linecap="round"/>
+              <rect x="26" y="31" width="30" height="14" rx="7" transform="rotate(-10 41 38)" fill="url(#redH)" stroke="#fff" stroke-width="1.5"/>
+              <path d="M 78 110 L 68 138 L 182 138" fill="none" stroke="url(#chrome)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="92" y="96" width="84" height="18" rx="4" fill="#0D2B8C" stroke="#FFD600" stroke-width="1.5"/>
+              <text x="134" y="109" text-anchor="middle" fill="#FFD600" font-weight="900" font-size="8.5">MERCADINHO LEAL</text>
+              <g class="wheel-spin">
+                <circle cx="88" cy="152" r="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/>
+                <circle cx="88" cy="152" r="5" fill="#FFD600"/>
+              </g>
+              <g class="wheel-spin">
+                <circle cx="170" cy="152" r="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/>
+                <circle cx="170" cy="152" r="5" fill="#FFD600"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="role-switch">
+          <button type="button" id="tabLoginClient" class="role-btn active-client" onclick="switchLoginRole('client')">Acesso Cliente / Usuário</button>
+          <button type="button" id="tabLoginAdmin" class="role-btn" onclick="switchLoginRole('admin')">Acesso Administrador</button>
+        </div>
+
+        <form id="loginForm" autocomplete="off" class="card" style="padding:20px;border:2px solid var(--leal-yellow);">
+          <div style="text-align:center;margin-bottom:12px;">
+            <h2 id="loginRoleTitle" style="margin:0;font-size:20px;font-weight:900;color:var(--leal-blue-dark);">Acesso Cliente / Usuário</h2>
+            <p id="loginRoleSub" style="margin:3px 0 0;font-size:12px;color:var(--muted);">Entre para conferir as ofertas e fazer suas compras.</p>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label style="display:block;font-size:11px;font-weight:900;text-transform:uppercase;color:var(--leal-blue-dark);margin-bottom:4px;">Usuário</label>
+            <input type="text" id="loginUser" required autocomplete="off" placeholder="Digite seu usuário" class="input" />
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label style="display:block;font-size:11px;font-weight:900;text-transform:uppercase;color:var(--leal-blue-dark);margin-bottom:4px;">Senha</label>
+            <div style="position:relative;">
+              <input type="password" id="loginPass" required autocomplete="new-password" placeholder="Digite sua senha" class="input" style="padding-right:44px;" />
+              <button type="button" id="togglePasswordBtn" aria-label="Mostrar ou ocultar senha" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;font-size:16px;">👁️</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-red" style="width:100%;padding:12px;font-size:14px;text-transform:uppercase;">
+            Entrar no Mercadinho Leal →
+          </button>
+
+          <div id="loginInviteStrip" class="invite-strip" style="margin-top:12px;">
+            <div class="invite-top">
+              <span id="loginInviteLabel">🔗 Convite Cliente / Usuário</span>
+              <span id="loginInviteParam" style="opacity:0.75;">?convite=cliente</span>
+            </div>
+            <div class="invite-row">
+              <input type="text" id="loginInviteUrl" readonly class="invite-url" />
+              <button type="button" class="btn btn-blue" style="padding:7px 10px;font-size:11px;" onclick="copyInviteLink(loginRole)">Copiar</button>
+              <a id="loginInviteWa" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="padding:7px 10px;font-size:11px;">WhatsApp</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="mainApp" class="hidden">
+    <header class="app-header">
+      <div class="top-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-yellow" onclick="toggleSidebar()" title="Menu">☰</button>
+          <span style="font-weight:900;font-size:16px;cursor:pointer;" onclick="navigateTo('vitrine')">MERCADINHO <span style="color:var(--leal-yellow);">LEAL</span></span>
+        </div>
+
+        <div class="social-row">
+          <a href="#" onclick="openDeliveryWhatsApp(event)" class="social-btn" style="background:#16a34a;" title="WhatsApp de Entregas">WA</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-btn" style="background:#db2777;" title="Instagram">IG</a>
+          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn" style="background:#2563eb;" title="Facebook">FB</a>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="topAlarmBtn" class="btn btn-yellow hidden" onclick="openFiadoModal()" title="Planilha Técnica de Fiados (Admin)">
+            🔔 <span id="topAlarmCount">0</span>
+          </button>
+          <button class="btn btn-red" onclick="navigateTo('carrinho')">
+            🛒 Carrinho <span id="cartBadge" style="background:var(--leal-yellow);color:var(--leal-blue-dark);padding:2px 7px;border-radius:999px;font-size:11px;">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="marquee-wrap">
+        <div id="marqueeTrack" class="marquee-track"></div>
+      </div>
+    </header>
+
+    <div id="heroBanner" class="hero">
+      <div class="hero-inner">
+        <div>
+          <div style="display:inline-block;background:var(--leal-yellow);color:var(--leal-blue-dark);font-weight:900;font-size:11px;padding:4px 10px;border-radius:999px;text-transform:uppercase;">Qualidade, Variedade e Preço Justo!</div>
+          <h1 class="encarte-shadow" style="margin:6px 0 2px;font-size:32px;font-weight:900;color:var(--leal-yellow);">Mercadinho <span style="color:#fff;">Leal</span></h1>
+          <div style="font-size:13px;font-weight:800;">Proprietário: Fredson Leal</div>
+        </div>
+        <div class="hero-tags">
+          <span class="hero-tag" style="background:var(--leal-yellow);color:var(--leal-blue-dark);">As melhores marcas para sua família!</span>
+          <span class="hero-tag" style="background:var(--leal-red);color:#fff;">Aqui você encontra o que precisa, com economia!</span>
+          <span class="hero-tag" style="background:#fff;color:var(--leal-blue-dark);">Sempre com você!</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden" onclick="toggleSidebar()"></div>
+    <aside id="sidebar" class="sidebar">
+      <div style="padding:18px;background:var(--leal-red);border-bottom:2px solid var(--leal-yellow);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div id="sidebarUserName" style="font-weight:900;font-size:15px;">Usuário</div>
+          <div id="sidebarUserRole" style="font-size:12px;color:var(--leal-yellow);font-weight:700;">Cliente</div>
+        </div>
+        <button class="btn btn-ghost" style="padding:6px 10px;" onclick="toggleSidebar()">✕</button>
+      </div>
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+      <div style="padding:12px;border-top:1px solid rgba(255,255,255,0.15);display:flex;flex-direction:column;gap:8px;">
+        <div class="invite-strip" style="background:rgba(255,255,255,0.08);border-color:var(--leal-yellow);">
+          <div class="invite-top" style="color:var(--leal-yellow);">
+            <span id="sidebarInviteLabel">🔗 Convite</span>
+          </div>
+          <div class="invite-row">
+            <input type="text" id="sidebarInviteUrl" readonly class="invite-url" />
+            <button type="button" class="btn btn-yellow" style="padding:6px 8px;font-size:10px;" onclick="copyInviteLink(currentSession.role)">Copiar</button>
+            <a id="sidebarInviteWa" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="padding:6px 8px;font-size:10px;">WA</a>
+          </div>
+        </div>
+        <button class="btn btn-red" style="width:100%;" onclick="logout()">Sair da Página</button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- VITRINE -->
+      <section id="page-vitrine" class="page-section">
+        <div class="card" style="padding:16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+          <div>
+            <h2 style="margin:0;font-size:22px;font-weight:900;color:var(--leal-blue-dark);">🔥 Ofertas do Encarte</h2>
+            <div style="font-size:13px;color:var(--muted);">Tudo o que você precisa, em um só lugar!</div>
+          </div>
+          <input type="text" id="vitrineSearch" oninput="renderVitrine()" placeholder="Buscar produto..." class="input" style="max-width:280px;" />
+        </div>
+        <div id="categoryFilterBar" class="cat-bar"></div>
+        <div id="vitrineContainer"></div>
+      </section>
+
+      <!-- PAINEL ADMINISTRATIVO -->
+      <section id="page-dashboard" class="page-section hidden">
+        <h2 style="margin:0 0 12px;font-size:24px;font-weight:900;color:var(--leal-blue-dark);">👑 Painel Administrativo</h2>
+
+        <div class="card adm-tabs" style="margin-bottom:16px;">
+          <button class="adm-tab active" data-admtab="overview" onclick="switchAdminTab('overview')">Visão Geral & Gráficos</button>
+          <button class="adm-tab" data-admtab="clients" onclick="switchAdminTab('clients')">Clientes & Frequência</button>
+          <button class="adm-tab" data-admtab="products" onclick="switchAdminTab('products')">Produtos & Margens</button>
+          <button class="adm-tab" data-admtab="advertisers" onclick="switchAdminTab('advertisers')">Anunciantes & Planos</button>
+          <button class="adm-tab" data-admtab="suppliers" onclick="switchAdminTab('suppliers')">Fornecedores</button>
+          <button class="adm-tab" data-admtab="fiado" onclick="switchAdminTab('fiado')">Caderno Virtual</button>
+          <button class="adm-tab" data-admtab="reports" onclick="switchAdminTab('reports')">Relatórios PDF</button>
+        </div>
+
+        <div id="admtab-overview" class="adm-tab-panel">
+          <div id="financialHealthBanner" class="card" style="padding:14px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"></div>
+          <div id="kpiGrid" class="kpi-grid" style="margin-bottom:16px;"></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+            <div class="card" style="padding:16px;">
+              <h3 style="margin:0 0 10px;font-size:15px;font-weight:900;color:var(--leal-blue-dark);">Vendas Dia a Dia (Canvas)</h3>
+              <canvas id="canvasSalesDaily" width="520" height="240" style="width:100%;height:240px;"></canvas>
+            </div>
+            <div class="card" style="padding:16px;">
+              <h3 style="margin:0 0 10px;font-size:15px;font-weight:900;color:var(--leal-blue-dark);">Comparativo Mensal & Margens (Canvas)</h3>
+              <canvas id="canvasMonthlyMargins" width="520" height="240" style="width:100%;height:240px;"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div id="admtab-clients" class="adm-tab-panel hidden">
+          <form id="clientForm" class="card" style="padding:16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;">
+            <input type="text" id="clientName" required placeholder="Nome Completo *" class="input" />
+            <input type="text" id="clientPhone" required placeholder="WhatsApp *" class="input" />
+            <input type="date" id="clientBirth" class="input" />
+            <button type="submit" class="btn btn-blue">Salvar Cliente</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cliente</th><th>WhatsApp</th><th>Aniversário</th><th class="num">Dia</th><th class="num">Sem</th><th class="num">Mês</th><th class="num">Ano</th><th class="num">Ações</th></tr></thead>
+              <tbody id="clientsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admtab-products" class="adm-tab-panel hidden">
+          <form id="productForm" class="card" style="padding:16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;">
+            <select id="prodCategory" required class="input"></select>
+            <input type="text" id="prodName" required placeholder="Nome do Produto *" class="input" />
+            <input type="text" id="prodDesc" required placeholder="Descrição *" class="input" />
+            <input type="number" step="0.01" min="0" id="prodCost" required oninput="calcSalePreview()" placeholder="Custo (R$) *" class="input" />
+            <input type="number" step="0.1" min="0" id="prodMargin" required value="30" oninput="calcSalePreview()" placeholder="Lucro (%) *" class="input" />
+            <input type="text" id="prodSalePreview" readonly placeholder="Venda Calculada" class="input" style="background:#f0fdf4;font-weight:900;color:#15803d;" />
+            <input type="number" min="0" id="prodStock" required placeholder="Estoque *" class="input" />
+            <input type="number" min="1" id="prodMinStock" required value="5" placeholder="Alerta Mínimo *" class="input" />
+            <input type="text" id="prodImgUrl" placeholder="URL da Foto (opcional)" class="input" />
+            <button type="submit" class="btn btn-red">Salvar Produto</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Categoria</th><th>Produto</th><th class="num">Custo</th><th class="num">Margem</th><th class="num">Venda</th><th class="num">Estoque</th><th class="num">Ações</th></tr></thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admtab-advertisers" class="adm-tab-panel hidden">
+          <div id="advPlansKPI" class="kpi-grid" style="margin-bottom:14px;"></div>
+          <form id="advertiserForm" class="card" style="padding:16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;">
+            <input type="text" id="advOwner" required placeholder="Nome Completo *" class="input" />
+            <input type="text" id="advPhone" required placeholder="WhatsApp *" class="input" />
+            <input type="text" id="advCompany" required placeholder="Empresa *" class="input" />
+            <input type="text" id="advAddress" placeholder="Endereço" class="input" />
+            <select id="advPlan" class="input">
+              <option value="Mensal - R$ 79,90">R$ 79,90 — Mensal</option>
+              <option value="Semestral - R$ 399,90">R$ 399,90 — Semestral</option>
+              <option value="Anual - R$ 1.399,90">R$ 1.399,90 — Anual</option>
+            </select>
+            <select id="advStatus" class="input"><option value="Fechado">Fechado</option><option value="Em Espera">Em Espera</option></select>
+            <select id="advDueStatus" class="input"><option value="A Vencer">A Vencer</option><option value="Mês Vencido">Mês Vencido</option></select>
+            <button type="button" class="btn btn-yellow" onclick="openContractModal()">Assinar Contrato</button>
+            <button type="submit" class="btn btn-blue">Salvar Anunciante</button>
+          </form>
+          <div id="advertisersList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;"></div>
+        </div>
+
+        <div id="admtab-suppliers" class="adm-tab-panel hidden">
+          <form id="supplierForm" class="card" style="padding:16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;">
+            <input type="text" id="supName" required placeholder="Razão Social / Nome *" class="input" />
+            <input type="text" id="supDoc" required placeholder="CNPJ / CPF *" class="input" />
+            <input type="text" id="supPhone" required placeholder="WhatsApp *" class="input" />
+            <input type="text" id="supCat" required placeholder="Categoria *" class="input" />
+            <input type="text" id="supAddress" placeholder="Endereço" class="input" />
+            <input type="text" id="supLead" placeholder="Prazo Entrega" class="input" />
+            <button type="submit" class="btn btn-blue">Salvar Fornecedor</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fornecedor</th><th>CNPJ/CPF</th><th>Contato</th><th>Categoria</th><th>Prazo</th><th class="num">Ações</th></tr></thead>
+              <tbody id="suppliersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admtab-fiado" class="adm-tab-panel hidden">
+          <div class="card" style="padding:16px;margin-bottom:14px;background:#fefce8;border:2px solid var(--leal-yellow);display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+              <div>
+                <label style="display:block;font-size:11px;font-weight:900;">Juros Atraso (%)</label>
+                <input type="number" step="0.5" min="0" id="fiadoInterestInput" class="input" style="width:110px;" />
+              </div>
+              <div>
+                <label style="display:block;font-size:11px;font-weight:900;">Desc. "Pague Agora" (%)</label>
+                <input type="number" step="0.5" min="0" id="fiadoDiscountInput" class="input" style="width:110px;" />
+              </div>
+              <button class="btn btn-blue" onclick="saveFiadoRates()">Salvar Taxas</button>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;font-weight:800;color:var(--muted);">TOTAL EM ABERTO (COFRE ADMIN)</div>
+              <div id="fiadoTotalOpen" style="font-size:22px;font-weight:900;color:var(--leal-red);">R$ 0,00</div>
+            </div>
+          </div>
+
+          <form id="fiadoForm" class="card" style="padding:14px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+            <input type="text" id="fClient" required placeholder="Cliente *" class="input" />
+            <input type="text" id="fPhone" required placeholder="WhatsApp *" class="input" />
+            <input type="text" id="fItems" required placeholder="Itens & Qtd *" class="input" />
+            <input type="number" step="0.01" min="0" id="fTotal" required placeholder="Valor Total *" class="input" />
+            <input type="date" id="fBuyDate" required class="input" />
+            <input type="date" id="fDueDate" required class="input" />
+            <button type="submit" class="btn btn-red">Lançar Fiado</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente / WhatsApp</th>
+                  <th>Itens & Qtd</th>
+                  <th class="nowrap">Compra</th>
+                  <th class="nowrap">Venc.</th>
+                  <th class="num">Total</th>
+                  <th class="num">C/ Juros</th>
+                  <th class="num">Pague (-%)</th>
+                  <th>Status</th>
+                  <th class="num">Cobrança</th>
+                </tr>
+              </thead>
+              <tbody id="fiadoTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admtab-reports" class="adm-tab-panel hidden">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+            <div class="card" style="padding:20px;border:2px solid var(--leal-blue);">
+              <h3 style="margin:0 0 8px;font-weight:900;color:var(--leal-blue-dark);">Relatório Contábil Externo (PDF)</h3>
+              <p style="font-size:13px;color:var(--muted);">Receita bruta, custos, receita líquida, fiados em aberto e planos de anunciantes.</p>
+              <button class="btn btn-blue" style="width:100%;" onclick="generatePDFReport('external')">Gerar / Imprimir PDF</button>
+            </div>
+            <div class="card" style="padding:20px;border:2px solid var(--leal-red);">
+              <h3 style="margin:0 0 8px;font-weight:900;color:var(--leal-blue-dark);">Relatório Contábil Interno (PDF)</h3>
+              <p style="font-size:13px;color:var(--muted);">Margens por produto, estoque, alertas mínimos e fornecedores cadastrados.</p>
+              <button class="btn btn-red" style="width:100%;" onclick="generatePDFReport('internal')">Gerar / Imprimir PDF</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARRINHO -->
+      <section id="page-carrinho" class="page-section hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;font-size:24px;font-weight:900;color:var(--leal-blue-dark);">🛒 Meu Carrinho</h2>
+          <button class="btn btn-ghost" onclick="clearCart()">Limpar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start;">
+          <div class="card" style="padding:16px;"><div id="cartItemsList"></div></div>
+          <div class="card" style="padding:18px;border:2px solid var(--leal-blue);">
+            <h3 style="margin:0 0 12px;font-weight:900;color:var(--leal-blue-dark);">Fechamento da Venda</h3>
+            <div style="margin-bottom:10px;">
+              <label style="display:block;font-size:11px;font-weight:900;">Cliente</label>
+              <select id="checkoutClient" class="input"></select>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block;font-size:11px;font-weight:900;">Taxa de Entrega (R$)</label>
+              <input type="number" step="0.5" min="0" id="checkoutDeliveryFee" oninput="updateCartTotals()" class="input" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block;font-size:11px;font-weight:900;margin-bottom:6px;">Forma de Pagamento</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;font-weight:700;">
+                <label><input type="radio" name="payMethod" value="Pix" checked onchange="togglePaymentExtras()" /> Pix</label>
+                <label><input type="radio" name="payMethod" value="Cartão" onchange="togglePaymentExtras()" /> Cartão</label>
+                <label><input type="radio" name="payMethod" value="Dinheiro" onchange="togglePaymentExtras()" /> Dinheiro</label>
+                <label><input type="radio" name="payMethod" value="Fiado" onchange="togglePaymentExtras()" /> Fiado</label>
+              </div>
+            </div>
+            <div id="cashExtra" class="hidden" style="margin-bottom:10px;">
+              <label style="display:block;font-size:11px;font-weight:900;">Troco para (R$)</label>
+              <input type="number" step="1" id="cashChangeFor" class="input" />
+            </div>
+            <div id="fiadoExtra" class="hidden" style="margin-bottom:10px;padding:10px;border-radius:12px;background:#fefce8;border:1px solid var(--leal-yellow);">
+              <label style="display:block;font-size:11px;font-weight:900;color:var(--leal-red);">Dia de Recebimento</label>
+              <input type="date" id="fiadoDueDate" class="input" />
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">Gravado apenas no cofre privado do administrador.</div>
+            </div>
+            <div style="border-top:2px dashed var(--border);padding-top:10px;font-size:14px;">
+              <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><strong id="cartSubtotal">R$ 0,00</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Entrega:</span><strong id="cartFeeDisplay">R$ 0,00</strong></div>
+              <div style="display:flex;justify-content:space-between;font-size:19px;font-weight:900;color:var(--leal-red);margin-top:6px;"><span>TOTAL:</span><span id="cartTotalDisplay">R$ 0,00</span></div>
+            </div>
+            <button class="btn btn-green" style="width:100%;margin-top:14px;padding:13px;" onclick="finalizeSale()">✓ Finalizar Venda</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERFIL -->
+      <section id="page-perfil" class="page-section hidden" style="max-width:540px;margin:0 auto;">
+        <h2 style="margin:0 0 12px;font-size:24px;font-weight:900;color:var(--leal-blue-dark);">Editar Perfil</h2>
+        <form id="profileForm" class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:900;">Nome de Exibição</label>
+            <input type="text" id="profName" required class="input" />
+          </div>
+          <div id="adminConfigFields" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--border);padding-top:12px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:900;">WhatsApp de Entregas</label>
+              <input type="text" id="cfgWhatsapp" class="input" />
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:900;">Taxa de Entrega Padrão (R$)</label>
+              <input type="number" step="0.5" min="0" id="cfgDeliveryFee" class="input" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-blue">Salvar Alterações</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <div style="font-weight:900;font-size:18px;color:var(--leal-yellow);">MERCADINHO LEAL</div>
+      <div style="font-size:12px;opacity:0.85;">Proprietário: Fredson Leal — © 2026 Todos os direitos reservados.</div>
+    </footer>
+  </div>
+
+  <!-- MODAL SININHO FIADO (ADMIN) -->
+  <div id="fiadoBellModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>🔔 Contas no Fiado — Planilha Técnica (Admin)</span>
+        <button class="btn btn-ghost" style="padding:4px 10px;" onclick="closeFiadoBellModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente / WhatsApp</th>
+                <th>Itens & Qtd</th>
+                <th class="nowrap">Compra</th>
+                <th class="nowrap">Venc.</th>
+                <th class="num">Total</th>
+                <th class="num">C/ Juros</th>
+                <th>Status</th>
+                <th class="num">Cobrança</th>
+              </tr>
+            </thead>
+            <tbody id="fiadoBellBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COMPROVANTE / PDF -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:680px;">
+      <div id="printArea" class="modal-body"></div>
+      <div class="no-print" style="padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-blue" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        <button id="receiptWaBtn" class="btn btn-green hidden">WhatsApp</button>
+        <button class="btn btn-ghost" onclick="closeReceiptModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONTRATO -->
+  <div id="contractModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head" style="background:var(--leal-blue-dark);color:var(--leal-yellow);">
+        <span>✍️ Contrato de Publicidade</span>
+        <button class="btn btn-ghost" style="padding:4px 10px;" onclick="closeContractModal()">✕</button>
+      </div>
+      <div id="contractBody" class="modal-body"></div>
+      <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-ghost" onclick="closeContractModal()">Cancelar</button>
+        <button class="btn btn-green" onclick="confirmContract()">Confirmar Assinatura</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('error', (ev) => {
+      try { showToast('Aviso: ' + (ev.message || 'erro recuperado.'), 'warn'); } catch (_) {}
+    });
+
+    const CATEGORIES = [
+      'Carnes & Churrasco',
+      'Congelados & Lanches',
+      'Bebidas',
+      'Frios & Laticínios',
+      'Mercearia',
+      'Padaria',
+      'Hortifrúti',
+      'Limpeza e Higiene'
+    ];
+
+    const BRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const todayISO = () => new Date().toISOString().split('T')[0];
+    const norm = (s) => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    const PUBLIC_STORE_KEY = 'mercadinhoLealDB_v5_clean';
+    const ADMIN_FIADOS_VAULT_KEY = 'mercadinho_leal_admin_fiados_vault_v1';
+
+    function svgDataUri(label, bg, fg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="${bg}"/><rect x="18" y="18" width="364" height="264" rx="20" fill="none" stroke="${fg}" stroke-width="5" stroke-dasharray="10 6"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-family="Arial,sans-serif" font-weight="900" font-size="24">${label}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    const calcSalePrice = (cost, margin) => Number(cost) * (1 + Number(margin) / 100);
+
+    // Base inicial 100% limpa (sem dados de teste)
+    const DEFAULT_PUBLIC_STATE = {
+      auth: {
+        client: { users: ['cliente', 'usuario', 'cliente@mercadinholeal.com.br', 'usuario@mercadinholeal.com.br'], pass: '1234' },
+        admin: { name: 'Fredson Leal', users: ['admin', 'fredson', 'admin@mercadinholeal.com.br'], pass: '1234' }
+      },
+      config: { whatsapp: '', deliveryFee: 0, fiadoInterest: 5.0, fiadoDiscount: 10.0 },
+      cloud: { renderUrl: '', supabaseUrl: '', supabaseKey: '' },
+      products: [],
+      clients: [],
+      advertisers: [],
+      suppliers: [],
+      sales: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(PUBLIC_STORE_KEY);
+        return raw ? { ...DEFAULT_PUBLIC_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_PUBLIC_STATE);
+      } catch (_) {
+        return structuredClone(DEFAULT_PUBLIC_STATE);
+      }
+    }
+
+    let state = loadState();
+    try {
+      if (!localStorage.getItem(ADMIN_FIADOS_VAULT_KEY)) {
+        localStorage.setItem(ADMIN_FIADOS_VAULT_KEY, JSON.stringify([]));
+      }
+    } catch (_) {}
+
+    let currentSession = { role: 'client', name: 'Cliente', authenticated: false };
+    let loginRole = 'client';
+    let selectedCategory = 'Todas';
+    let cart = [];
+    let vitrineQty = {};
+
+    const canViewFiadosAdmin = () => Boolean(currentSession && currentSession.authenticated && currentSession.role === 'admin');
+
+    function readAdminFiadosVault() {
+      if (!canViewFiadosAdmin()) return [];
+      try { return JSON.parse(localStorage.getItem(ADMIN_FIADOS_VAULT_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function writeAdminFiadosVault(records) {
+      if (!canViewFiadosAdmin()) throw new Error('Acesso negado.');
+      localStorage.setItem(ADMIN_FIADOS_VAULT_KEY, JSON.stringify(records));
+      renderHeaderBell();
+    }
+    function appendFiadoToAdminVault(entry) {
+      try {
+        const curr = JSON.parse(localStorage.getItem(ADMIN_FIADOS_VAULT_KEY) || '[]');
+        curr.unshift(entry);
+        localStorage.setItem(ADMIN_FIADOS_VAULT_KEY, JSON.stringify(curr));
+        renderHeaderBell();
+      } catch (_) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(PUBLIC_STORE_KEY, JSON.stringify(state)); } catch (_) {}
+      renderHeaderBell();
+    }
+
+    // Links de convite sem expor blob:
+    function buildInviteUrl(role) {
+      const param = role === 'admin' ? 'admin' : 'cliente';
+      try {
+        const loc = window.location;
+        if (loc && (loc.protocol === 'https:' || loc.protocol === 'http:')) {
+          const url = new URL(loc.href);
+          url.searchParams.set('convite', param);
+          return url.toString();
+        }
+      } catch (_) {}
+      return `mercadinho-leal.app/?convite=${param}`;
+    }
+
+    function updateInviteUI() {
+      const role = loginRole === 'admin' ? 'admin' : 'cliente';
+      const url = buildInviteUrl(role);
+      const strip = document.getElementById('loginInviteStrip');
+      strip.classList.toggle('admin-mode', role === 'admin');
+      document.getElementById('loginInviteLabel').textContent = role === 'admin' ? '🔗 Convite Administrador' : '🔗 Convite Cliente / Usuário';
+      document.getElementById('loginInviteParam').textContent = `?convite=${role}`;
+      document.getElementById('loginInviteUrl').value = url;
+      const msg = encodeURIComponent(role === 'admin'
+        ? `Acesso Administrativo Mercadinho Leal (Fredson Leal): ${url}`
+        : `Confira as ofertas do Mercadinho Leal e faça seu pedido: ${url}`);
+      document.getElementById('loginInviteWa').href = `https://wa.me/?text=${msg}`;
+
+      const sRole = canViewFiadosAdmin() ? 'admin' : 'cliente';
+      const sUrl = buildInviteUrl(sRole);
+      document.getElementById('sidebarInviteLabel').textContent = sRole === 'admin' ? '🔗 Convite Admin' : '🔗 Convite Cliente';
+      document.getElementById('sidebarInviteUrl').value = sUrl;
+      const sMsg = encodeURIComponent(`Mercadinho Leal: ${sUrl}`);
+      document.getElementById('sidebarInviteWa').href = `https://wa.me/?text=${sMsg}`;
+    }
+
+    function copyInviteLink(role) {
+      const url = buildInviteUrl(role === 'admin' ? 'admin' : 'cliente');
+      const temp = document.createElement('input');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); showToast('Link de convite copiado!'); } catch (_) { showToast('Copie o link no campo.', 'info'); }
+      temp.remove();
+    }
+
+    function renderHeaderBell() {
+      const btn = document.getElementById('topAlarmBtn');
+      const countEl = document.getElementById('topAlarmCount');
+      if (!canViewFiadosAdmin()) {
+        btn.classList.add('hidden');
+        btn.classList.remove('alarm-pulse');
+        countEl.textContent = '0';
+        closeFiadoBellModal();
+        return;
+      }
+      const openCount = readAdminFiadosVault().filter(f => f.status !== 'Pago').length;
+      btn.classList.remove('hidden');
+      countEl.textContent = openCount;
+      btn.classList.toggle('alarm-pulse', openCount > 0);
+    }
+
+    function switchLoginRole(role) {
+      loginRole = role;
+      const c = document.getElementById('tabLoginClient');
+      const a = document.getElementById('tabLoginAdmin');
+      const title = document.getElementById('loginRoleTitle');
+      const sub = document.getElementById('loginRoleSub');
+      if (role === 'client') {
+        c.className = 'role-btn active-client';
+        a.className = 'role-btn';
+        title.textContent = 'Acesso Cliente / Usuário';
+        sub.textContent = 'Entre para conferir as ofertas e fazer suas compras.';
+      } else {
+        a.className = 'role-btn active-admin';
+        c.className = 'role-btn';
+        title.textContent = 'Acesso Administrador';
+        sub.textContent = 'Painel restrito ao proprietário e gerência.';
+      }
+      updateInviteUI();
+    }
+
+    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = norm(document.getElementById('loginUser').value);
+      const p = String(document.getElementById('loginPass').value || '').trim();
+
+      if (loginRole === 'admin') {
+        const ok = state.auth.admin.users.map(norm).includes(u) && p === state.auth.admin.pass;
+        if (!ok) return showToast('Credenciais de administrador inválidas.', 'error');
+        currentSession = { role: 'admin', name: state.auth.admin.name, authenticated: true };
+      } else {
+        const ok = state.auth.client.users.map(norm).includes(u) && p === state.auth.client.pass;
+        if (!ok) return showToast('Credenciais de cliente inválidas.', 'error');
+        currentSession = { role: 'client', name: 'Cliente', authenticated: true };
+      }
+
+      const rig = document.getElementById('cartRig');
+      rig.classList.add('cart-push-exit');
+      setTimeout(() => {
+        rig.classList.remove('cart-push-exit');
+        enterApp();
+      }, 760);
+    });
+
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      populateCategorySelect();
+      renderSidebarMenu();
+      syncProfileUI();
+      updateInviteUI();
+      renderMarquee();
+      renderCategoryBar();
+      renderVitrine();
+      renderHeaderBell();
+      navigateTo('vitrine');
+      showToast(`Bem-vindo(a), ${currentSession.name}!`);
+    }
+
+    function logout() {
+      currentSession = { role: 'client', name: 'Cliente', authenticated: false };
+      closeFiadoBellModal();
+      renderHeaderBell();
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      closeSidebar();
+      updateInviteUI();
+    }
+
+    function renderSidebarMenu() {
+      document.getElementById('sidebarUserName').textContent = currentSession.name;
+      document.getElementById('sidebarUserRole').textContent = canViewFiadosAdmin() ? 'Administrador' : 'Cliente / Usuário';
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = canViewFiadosAdmin()
+        ? `
+          <button class="nav-btn" onclick="navigateTo('vitrine')">🏪 Vitrine / Encarte</button>
+          <button class="nav-btn" onclick="navigateTo('dashboard')">👑 Painel Administrativo</button>
+          <button class="nav-btn" onclick="navigateTo('carrinho')">🛒 Meu Carrinho</button>
+          <button class="nav-btn" onclick="navigateTo('perfil')">✏️ Editar Perfil</button>
+        `
+        : `
+          <button class="nav-btn" onclick="navigateTo('vitrine')">🏪 Vitrine / Encarte</button>
+          <button class="nav-btn" onclick="navigateTo('carrinho')">🛒 Meu Carrinho</button>
+          <button class="nav-btn" onclick="navigateTo('perfil')">✏️ Editar Perfil</button>
+        `;
+    }
+
+    function syncProfileUI() {
+      document.getElementById('profName').value = currentSession.name;
+      document.getElementById('adminConfigFields').classList.toggle('hidden', !canViewFiadosAdmin());
+      document.getElementById('cfgWhatsapp').value = state.config.whatsapp || '';
+      document.getElementById('cfgDeliveryFee').value = state.config.deliveryFee || 0;
+      document.getElementById('checkoutDeliveryFee').value = state.config.deliveryFee || 0;
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('hidden');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    function navigateTo(page) {
+      closeSidebar();
+      if (page === 'dashboard' && !canViewFiadosAdmin()) return showToast('Acesso restrito ao administrador.', 'error');
+      document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`page-${page}`)?.classList.remove('hidden');
+      document.getElementById('heroBanner').classList.toggle('hidden', page !== 'vitrine');
+      if (page === 'vitrine') { renderCategoryBar(); renderVitrine(); }
+      if (page === 'carrinho') renderCart();
+      if (page === 'dashboard') switchAdminTab('overview');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMarquee() {
+      const track = document.getElementById('marqueeTrack');
+      if (!state.advertisers.length) {
+        track.innerHTML = `<span class="marquee-item">📢 Espaço de Anúncios Mercadinho Leal — Planos Mensal, Semestral e Anual</span>`;
+        return;
+      }
+      const html = state.advertisers.map(a => `
+        <a class="marquee-item" href="https://wa.me/55${String(a.phone || '').replace(/\D/g, '')}" target="_blank" rel="noopener noreferrer">
+          <img src="${a.logo}" alt="" style="width:24px;height:24px;border-radius:999px;object-fit:cover;border:2px solid var(--leal-red);" />
+          <span>${a.company}</span>
+          <span style="background:var(--leal-red);color:#fff;padding:2px 8px;border-radius:999px;font-size:10px;">Parceiro</span>
+        </a>
+      `).join('');
+      track.innerHTML = html + html;
+    }
+
+    function populateCategorySelect() {
+      const sel = document.getElementById('prodCategory');
+      sel.innerHTML = CATEGORIES.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+    }
+
+    function renderCategoryBar() {
+      const cats = ['Todas', ...CATEGORIES];
+      document.getElementById('categoryFilterBar').innerHTML = cats.map(cat => `
+        <button class="cat-pill ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryBar();
+      renderVitrine();
+    }
+
+    function renderProductCard(p) {
+      const price = calcSalePrice(p.cost, p.margin);
+      const qty = vitrineQty[p.id] || 1;
+      const low = Number(p.stock) <= Number(p.minStock || 5);
+      return `
+        <div class="product-card ${low ? 'low-stock' : ''}">
+          <div class="product-img-wrap">
+            <img src="${p.img || svgDataUri('PRODUTO', '#0D2B8C', '#FFD600')}" alt="${p.name}" onerror="this.src='${svgDataUri('PRODUTO', '#0D2B8C', '#FFD600')}'" />
+            <span class="stock-pill">Estoque: ${p.stock}</span>
+          </div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between;">
+            <div>
+              <span class="cat-tag">${p.category || 'Mercearia'}</span>
+              <div style="font-weight:900;font-size:15px;color:var(--leal-blue-dark);margin-top:4px;">${p.name}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">${p.desc}</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-weight:900;font-size:21px;color:var(--leal-red);">${BRL(price)}</span>
+              <div style="display:flex;align-items:center;background:#f1f5f9;border-radius:10px;border:1px solid var(--border);">
+                <button class="btn" style="padding:6px 10px;background:transparent;" onclick="changeVitrineQty('${p.id}',-1)">-</button>
+                <span style="padding:0 8px;font-weight:800;">${qty}</span>
+                <button class="btn" style="padding:6px 10px;background:transparent;" onclick="changeVitrineQty('${p.id}',1)">+</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button class="btn btn-blue" onclick="addToCart('${p.id}')">🛒 Adicionar ao Carrinho</button>
+              <button class="btn btn-ghost" style="color:var(--leal-red);padding:7px;" onclick="cancelProductSelection('${p.id}')">Cancelar ❌</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVitrine() {
+      const q = norm(document.getElementById('vitrineSearch')?.value);
+      const filtered = state.products.filter(p => {
+        const matchCat = selectedCategory === 'Todas' || (p.category || 'Mercearia') === selectedCategory;
+        const matchQ = !q || norm(p.name).includes(q) || norm(p.desc).includes(q) || norm(p.category).includes(q);
+        return matchCat && matchQ;
+      });
+
+      const container = document.getElementById('vitrineContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-box"><strong>Nenhum produto cadastrado nesta categoria ainda.</strong><div style="font-size:12px;margin-top:4px;">Acesse o Painel Administrativo → Produtos & Margens para cadastrar os itens reais.</div></div>`;
+        return;
+      }
+
+      if (selectedCategory !== 'Todas' || q) {
+        container.innerHTML = `<div class="grid-products">${filtered.map(renderProductCard).join('')}</div>`;
+        return;
+      }
+
+      const grouped = {};
+      filtered.forEach(p => {
+        const cat = p.category || 'Mercearia';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(p);
+      });
+
+      container.innerHTML = Object.keys(grouped).map(cat => `
+        <div class="cat-head">
+          <span>${cat}</span>
+          <span style="font-size:12px;color:var(--leal-yellow);">${grouped[cat].length} item(ns)</span>
+        </div>
+        <div class="grid-products">${grouped[cat].map(renderProductCard).join('')}</div>
+      `).join('');
+    }
+
+    function changeVitrineQty(id, delta) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      vitrineQty[id] = Math.max(1, Math.min(p.stock || 1, (vitrineQty[id] || 1) + delta));
+      renderVitrine();
+    }
+    function addToCart(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return showToast('Sem estoque!', 'error');
+      const qty = vitrineQty[id] || 1;
+      const ex = cart.find(c => c.id === id);
+      if (ex) ex.qty = Math.min(p.stock, ex.qty + qty); else cart.push({ id, qty });
+      vitrineQty[id] = 1;
+      document.getElementById('cartBadge').textContent = cart.reduce((a, b) => a + b.qty, 0);
+      renderVitrine();
+      showToast(`${p.name} adicionado!`);
+    }
+    function cancelProductSelection(id) {
+      vitrineQty[id] = 1;
+      cart = cart.filter(c => c.id !== id);
+      document.getElementById('cartBadge').textContent = cart.reduce((a, b) => a + b.qty, 0);
+      renderVitrine();
+    }
+
+    // Modal Sininho Fiados (Admin)
+    function openFiadoModal() {
+      if (!canViewFiadosAdmin()) { closeFiadoBellModal(); return showToast('Acesso restrito ao administrador.', 'error'); }
+      const vault = readAdminFiadosVault();
+      const interest = Number(state.config.fiadoInterest || 0);
+      const disc = Number(state.config.fiadoDiscount || 0);
+      const today = todayISO();
+      document.getElementById('fiadoBellBody').innerHTML = !vault.length
+        ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Nenhuma conta no fiado registrada.</td></tr>`
+        : vault.map(f => {
+          const overdue = f.status !== 'Pago' && f.dueDate <= today;
+          const valInt = overdue ? f.total * (1 + interest / 100) : f.total;
+          const valDisc = f.total * (1 - disc / 100);
+          const msg = encodeURIComponent(`Olá ${f.clientName}! Mercadinho Leal: conta de ${BRL(f.total)} (venc. ${f.dueDate}). Pague agora e economize ${disc}% (${BRL(valDisc)}).`);
+          return `
+            <tr class="${overdue ? 'overdue' : ''}">
+              <td><strong>${f.clientName}</strong><br><span style="color:var(--muted);font-size:11px;">${f.phone}</span></td>
+              <td>${f.items}</td>
+              <td class="nowrap">${f.purchaseDate}</td>
+              <td class="nowrap" style="font-weight:800;color:${overdue ? 'var(--leal-red)' : 'inherit'};">${f.dueDate} ${overdue ? '🔔' : ''}</td>
+              <td class="num"><strong>${BRL(f.total)}</strong></td>
+              <td class="num" style="font-weight:900;color:var(--leal-red);">${BRL(valInt)}</td>
+              <td>${f.status}</td>
+              <td class="num"><a class="btn btn-green" style="padding:6px 10px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/55${String(f.phone).replace(/\D/g, '')}?text=${msg}">Pague (-${disc}%)</a></td>
+            </tr>
+          `;
+        }).join('');
+      document.getElementById('fiadoBellModal').classList.remove('hidden');
+    }
+    function closeFiadoBellModal() { document.getElementById('fiadoBellModal').classList.add('hidden'); }
+
+    // Admin Tabs & Canvas Charts
+    function switchAdminTab(tab) {
+      if (!canViewFiadosAdmin()) return;
+      document.querySelectorAll('.adm-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`admtab-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.adm-tab').forEach(b => b.classList.toggle('active', b.dataset.admtab === tab));
+      if (tab === 'overview') { renderOverviewKPIs(); drawCanvasCharts(); }
+      if (tab === 'clients') renderClients();
+      if (tab === 'products') renderProductsTable();
+      if (tab === 'advertisers') renderAdvertisers();
+      if (tab === 'suppliers') renderSuppliers();
+      if (tab === 'fiado') renderFiadoAdmin();
+    }
+
+    function renderOverviewKPIs() {
+      const gross = state.sales.reduce((a, s) => a + Number(s.total), 0);
+      const cost = state.sales.reduce((a, s) => a + Number(s.costTotal || s.total * 0.7), 0);
+      const net = gross - cost;
+      const margin = gross > 0 ? ((net / gross) * 100).toFixed(1) : '0.0';
+      const banner = document.getElementById('financialHealthBanner');
+      if (gross === 0) {
+        banner.style.background = '#f8fafc'; banner.style.borderColor = '#94a3b8'; banner.style.color = '#0f172a';
+        banner.innerHTML = `<strong>⚪ AGUARDANDO VENDAS</strong><span>Base limpa pronta para operar.</span>`;
+      } else if (net < 0) {
+        banner.style.background = '#fef2f2'; banner.style.borderColor = '#ef4444'; banner.style.color = '#7f1d1d';
+        banner.innerHTML = `<strong>🔴 MÊS NO VERMELHO</strong><span>Revise custos e cobranças de fiado.</span>`;
+      } else if (Number(margin) < 25) {
+        banner.style.background = '#fefce8'; banner.style.borderColor = '#eab308'; banner.style.color = '#713f12';
+        banner.innerHTML = `<strong>🟡 MÊS NO AMARELO</strong><span>Margem moderada (${margin}%).</span>`;
+      } else {
+        banner.style.background = '#eff6ff'; banner.style.borderColor = '#2563eb'; banner.style.color = '#071a59';
+        banner.innerHTML = `<strong>🔵 MÊS NO AZUL</strong><span>Saúde financeira forte! Margem média de ${margin}%.</span>`;
+      }
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Receita Bruta</div><div class="kpi-val">${BRL(gross)}</div></div>
+        <div class="kpi"><div class="kpi-label">Receita Líquida</div><div class="kpi-val" style="color:#15803d;">${BRL(net)}</div></div>
+        <div class="kpi"><div class="kpi-label">Margem Média</div><div class="kpi-val">${margin}%</div></div>
+        <div class="kpi"><div class="kpi-label">Vendas</div><div class="kpi-val" style="color:var(--leal-red);">${state.sales.length}</div></div>
+      `;
+    }
+
+    function drawCanvasCharts() {
+      const c1 = document.getElementById('canvasSalesDaily');
+      const ctx1 = c1.getContext('2d');
+      const byDay = {};
+      state.sales.forEach(s => { byDay[s.date] = (byDay[s.date] || 0) + Number(s.total); });
+      const labels = Object.keys(byDay);
+      const vals = Object.values(byDay);
+      ctx1.clearRect(0, 0, c1.width, c1.height);
+      const maxV = Math.max(10, ...vals);
+      ctx1.strokeStyle = '#cbd5e1'; ctx1.beginPath(); ctx1.moveTo(40, 20); ctx1.lineTo(40, 200); ctx1.lineTo(500, 200); ctx1.stroke();
+      if (labels.length) {
+        ctx1.strokeStyle = '#E50914'; ctx1.lineWidth = 3; ctx1.beginPath();
+        labels.forEach((lbl, i) => {
+          const x = 55 + i * ((430) / Math.max(1, labels.length - 1));
+          const y = 195 - ((vals[i] / maxV) * 160);
+          if (i === 0) ctx1.moveTo(x, y); else ctx1.lineTo(x, y);
+        });
+        ctx1.stroke();
+        labels.forEach((lbl, i) => {
+          const x = 55 + i * ((430) / Math.max(1, labels.length - 1));
+          const y = 195 - ((vals[i] / maxV) * 160);
+          ctx1.fillStyle = '#0D2B8C'; ctx1.beginPath(); ctx1.arc(x, y, 5, 0, Math.PI * 2); ctx1.fill();
+          ctx1.fillStyle = '#334155'; ctx1.font = '11px sans-serif'; ctx1.fillText(lbl.slice(5), x - 16, 218);
+        });
+      }
+
+      const c2 = document.getElementById('canvasMonthlyMargins');
+      const ctx2 = c2.getContext('2d');
+      ctx2.clearRect(0, 0, c2.width, c2.height);
+      const prods = state.products.slice(0, 6);
+      const maxM = Math.max(40, ...prods.map(p => Number(p.margin || 0)));
+      prods.forEach((p, i) => {
+        const barW = 56, gap = 24, x = 35 + i * (barW + gap);
+        const h = (Number(p.margin || 0) / maxM) * 150;
+        const y = 195 - h;
+        ctx2.fillStyle = i % 2 === 0 ? '#0D2B8C' : '#FFD600';
+        ctx2.fillRect(x, y, barW, h);
+        ctx2.fillStyle = '#0f172a'; ctx2.font = 'bold 11px sans-serif';
+        ctx2.fillText(`${p.margin}%`, x + 10, y - 6);
+        ctx2.fillText(p.name.split(' ')[0], x + 4, 216);
+      });
+    }
+
+    // Clientes
+    document.getElementById('clientForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canViewFiadosAdmin()) return;
+      state.clients.push({ id: uid(), name: document.getElementById('clientName').value.trim(), phone: document.getElementById('clientPhone').value.trim(), birth: document.getElementById('clientBirth').value });
+      saveState(); e.target.reset(); renderClients(); showToast('Cliente salvo!');
+    });
+    function renderClients() {
+      const now = new Date(), t = todayISO();
+      document.getElementById('clientsTableBody').innerHTML = !state.clients.length
+        ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Nenhum cliente cadastrado.</td></tr>`
+        : state.clients.map(c => {
+          const cs = state.sales.filter(s => s.clientName === c.name);
+          return `<tr>
+            <td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.birth || '-'}</td>
+            <td class="num">${cs.filter(s => s.date === t).length}</td>
+            <td class="num">${cs.filter(s => (now - new Date(s.date)) / 86400000 <= 7).length}</td>
+            <td class="num">${cs.filter(s => s.date.slice(0,7) === t.slice(0,7)).length}</td>
+            <td class="num">${cs.filter(s => s.date.slice(0,4) === t.slice(0,4)).length}</td>
+            <td class="num"><button class="btn btn-ghost" style="padding:5px 9px;color:var(--leal-red);" onclick="deleteClient('${c.id}')">Excluir</button></td>
+          </tr>`;
+        }).join('');
+    }
+    function deleteClient(id) { state.clients = state.clients.filter(c => c.id !== id); saveState(); renderClients(); }
+
+    // Produtos
+    function calcSalePreview() {
+      document.getElementById('prodSalePreview').value = BRL(calcSalePrice(document.getElementById('prodCost').value || 0, document.getElementById('prodMargin').value || 0));
+    }
+    document.getElementById('productForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canViewFiadosAdmin()) return;
+      const category = document.getElementById('prodCategory').value;
+      const name = document.getElementById('prodName').value.trim();
+      const imgUrl = document.getElementById('prodImgUrl').value.trim();
+      state.products.unshift({
+        id: uid(),
+        category,
+        name,
+        desc: document.getElementById('prodDesc').value.trim(),
+        cost: Number(document.getElementById('prodCost').value),
+        margin: Number(document.getElementById('prodMargin').value),
+        stock: Number(document.getElementById('prodStock').value),
+        minStock: Number(document.getElementById('prodMinStock').value),
+        img: imgUrl || svgDataUri(name.slice(0,16).toUpperCase(), '#0D2B8C', '#FFD600')
+      });
+      saveState(); e.target.reset(); populateCategorySelect(); renderProductsTable(); renderCategoryBar(); renderVitrine(); showToast('Produto salvo!');
+    });
+    function renderProductsTable() {
+      document.getElementById('productsTableBody').innerHTML = !state.products.length
+        ? `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Nenhum produto cadastrado.</td></tr>`
+        : state.products.map(p => `
+          <tr class="${p.stock <= p.minStock ? 'overdue' : ''}">
+            <td><span class="cat-tag">${p.category || 'Mercearia'}</span></td>
+            <td><strong>${p.name}</strong></td>
+            <td class="num">${BRL(p.cost)}</td>
+            <td class="num">${p.margin}%</td>
+            <td class="num" style="color:#15803d;font-weight:900;">${BRL(calcSalePrice(p.cost, p.margin))}</td>
+            <td class="num">${p.stock}</td>
+            <td class="num"><button class="btn btn-ghost" style="padding:5px 9px;color:var(--leal-red);" onclick="deleteProduct('${p.id}')">Excluir</button></td>
+          </tr>
+        `).join('');
+    }
+    function deleteProduct(id) { state.products = state.products.filter(p => p.id !== id); saveState(); renderProductsTable(); renderVitrine(); }
+
+    // Anunciantes
+    document.getElementById('advertiserForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canViewFiadosAdmin()) return;
+      const company = document.getElementById('advCompany').value.trim();
+      state.advertisers.push({
+        id: uid(), owner: document.getElementById('advOwner').value.trim(), phone: document.getElementById('advPhone').value.trim(),
+        company, address: document.getElementById('advAddress').value.trim(), plan: document.getElementById('advPlan').value,
+        status: document.getElementById('advStatus').value, dueStatus: document.getElementById('advDueStatus').value,
+        logo: svgDataUri(company.slice(0,2).toUpperCase(), '#E50914', '#FFD600')
+      });
+      saveState(); e.target.reset(); renderAdvertisers(); renderMarquee(); showToast('Anunciante salvo!');
+    });
+    function renderAdvertisers() {
+      document.getElementById('advPlansKPI').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Fechados</div><div class="kpi-val">${state.advertisers.filter(a=>a.status==='Fechado').length}</div></div>
+        <div class="kpi"><div class="kpi-label">Em Espera</div><div class="kpi-val">${state.advertisers.filter(a=>a.status==='Em Espera').length}</div></div>
+        <div class="kpi"><div class="kpi-label">Mês Vencido</div><div class="kpi-val" style="color:var(--leal-red);">${state.advertisers.filter(a=>a.dueStatus==='Mês Vencido').length}</div></div>
+        <div class="kpi"><div class="kpi-label">A Vencer</div><div class="kpi-val" style="color:#15803d;">${state.advertisers.filter(a=>a.dueStatus==='A Vencer').length}</div></div>
+      `;
+      document.getElementById('advertisersList').innerHTML = !state.advertisers.length
+        ? `<div class="empty-box" style="grid-column:1/-1;">Nenhum anunciante cadastrado.</div>`
+        : state.advertisers.map(a => `
+          <div class="card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:900;color:var(--leal-blue-dark);">${a.company}</div>
+              <div style="font-size:12px;color:var(--muted);">${a.owner} • ${a.plan}</div>
+              <div style="font-size:11px;font-weight:800;margin-top:4px;">${a.status} • ${a.dueStatus}</div>
+            </div>
+            <button class="btn btn-ghost" style="color:var(--leal-red);" onclick="deleteAdvertiser('${a.id}')">✕</button>
+          </div>
+        `).join('');
+    }
+    function deleteAdvertiser(id) { state.advertisers = state.advertisers.filter(a => a.id !== id); saveState(); renderAdvertisers(); renderMarquee(); }
+
+    // Fornecedores
+    document.getElementById('supplierForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canViewFiadosAdmin()) return;
+      state.suppliers.push({
+        id: uid(), name: document.getElementById('supName').value.trim(), doc: document.getElementById('supDoc').value.trim(),
+        phone: document.getElementById('supPhone').value.trim(), cat: document.getElementById('supCat').value.trim(),
+        address: document.getElementById('supAddress').value.trim(), lead: document.getElementById('supLead').value.trim()
+      });
+      saveState(); e.target.reset(); renderSuppliers(); showToast('Fornecedor salvo!');
+    });
+    function renderSuppliers() {
+      document.getElementById('suppliersTableBody').innerHTML = !state.suppliers.length
+        ? `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum fornecedor cadastrado.</td></tr>`
+        : state.suppliers.map(s => `
+          <tr><td><strong>${s.name}</strong></td><td>${s.doc}</td><td>${s.phone}</td><td>${s.cat}</td><td>${s.lead||'-'}</td>
+          <td class="num"><button class="btn btn-ghost" style="padding:5px 9px;color:var(--leal-red);" onclick="deleteSupplier('${s.id}')">Excluir</button></td></tr>
+        `).join('');
+    }
+    function deleteSupplier(id) { state.suppliers = state.suppliers.filter(s => s.id !== id); saveState(); renderSuppliers(); }
+
+    // Caderno Virtual (Cofre Admin)
+    function saveFiadoRates() {
+      if (!canViewFiadosAdmin()) return;
+      state.config.fiadoInterest = Number(document.getElementById('fiadoInterestInput').value || 0);
+      state.config.fiadoDiscount = Number(document.getElementById('fiadoDiscountInput').value || 0);
+      saveState(); renderFiadoAdmin(); showToast('Taxas salvas!');
+    }
+    document.getElementById('fiadoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canViewFiadosAdmin()) return;
+      const vault = readAdminFiadosVault();
+      vault.unshift({
+        id: uid(), clientName: document.getElementById('fClient').value.trim(), phone: document.getElementById('fPhone').value.trim(),
+        items: document.getElementById('fItems').value.trim(), total: Number(document.getElementById('fTotal').value),
+        purchaseDate: document.getElementById('fBuyDate').value, dueDate: document.getElementById('fDueDate').value, status: 'Pendente'
+      });
+      writeAdminFiadosVault(vault); e.target.reset(); renderFiadoAdmin(); showToast('Lançado no cofre!');
+    });
+    function renderFiadoAdmin() {
+      if (!canViewFiadosAdmin()) return;
+      document.getElementById('fiadoInterestInput').value = state.config.fiadoInterest;
+      document.getElementById('fiadoDiscountInput').value = state.config.fiadoDiscount;
+      document.getElementById('fBuyDate').value = todayISO();
+      document.getElementById('fDueDate').value = todayISO();
+      const vault = readAdminFiadosVault();
+      const interest = Number(state.config.fiadoInterest || 0);
+      const disc = Number(state.config.fiadoDiscount || 0);
+      const today = todayISO();
+      document.getElementById('fiadoTotalOpen').textContent = BRL(vault.filter(f => f.status !== 'Pago').reduce((a,b) => a + Number(b.total), 0));
+      document.getElementById('fiadoTableBody').innerHTML = !vault.length
+        ? `<tr><td colspan="9" style="text-align:center;color:var(--muted);">Nenhuma conta no cofre de fiados.</td></tr>`
+        : vault.map(f => {
+          const overdue = f.status !== 'Pago' && f.dueDate <= today;
+          const valInt = overdue ? f.total * (1 + interest / 100) : f.total;
+          const valDisc = f.total * (1 - disc / 100);
+          const msg = encodeURIComponent(`Olá ${f.clientName}, Mercadinho Leal: conta de ${BRL(f.total)} (venc. ${f.dueDate}). Pague agora e economize ${disc}% (${BRL(valDisc)}).`);
+          return `<tr class="${overdue ? 'overdue' : ''}">
+            <td><strong>${f.clientName}</strong><br><span style="font-size:11px;color:var(--muted);">${f.phone}</span></td>
+            <td>${f.items}</td><td class="nowrap">${f.purchaseDate}</td>
+            <td class="nowrap" style="font-weight:800;color:${overdue?'var(--leal-red)':'inherit'};">${f.dueDate} ${overdue?'🔔':''}</td>
+            <td class="num"><strong>${BRL(f.total)}</strong></td>
+            <td class="num" style="color:var(--leal-red);font-weight:900;">${BRL(valInt)}</td>
+            <td class="num" style="color:#15803d;font-weight:900;">${BRL(valDisc)} (-${disc}%)</td>
+            <td>${f.status}</td>
+            <td class="num" style="white-space:nowrap;">
+              ${f.status !== 'Pago' ? `<button class="btn btn-green" style="padding:5px 8px;" onclick="markFiadoPaid('${f.id}')">✓</button>` : ''}
+              <a class="btn btn-blue" style="padding:5px 8px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/55${String(f.phone).replace(/\D/g,'')}?text=${msg}">WA</a>
+              <button class="btn btn-ghost" style="padding:5px 8px;color:var(--leal-red);" onclick="deleteFiado('${f.id}')">✕</button>
+            </td>
+          </tr>`;
+        }).join('');
+    }
+    function markFiadoPaid(id) { if (!canViewFiadosAdmin()) return; writeAdminFiadosVault(readAdminFiadosVault().map(x => x.id === id ? { ...x, status: 'Pago' } : x)); renderFiadoAdmin(); }
+    function deleteFiado(id) { if (!canViewFiadosAdmin()) return; writeAdminFiadosVault(readAdminFiadosVault().filter(x => x.id !== id)); renderFiadoAdmin(); }
+
+    // Relatórios PDF
+    function generatePDFReport(type) {
+      if (!canViewFiadosAdmin()) return;
+      document.getElementById('receiptWaBtn').classList.add('hidden');
+      const gross = state.sales.reduce((a,s)=>a+Number(s.total),0);
+      const cost = state.sales.reduce((a,s)=>a+Number(s.costTotal||s.total*0.7),0);
+      const net = gross - cost;
+      const fiadoOpen = readAdminFiadosVault().filter(f=>f.status!=='Pago').reduce((a,b)=>a+Number(b.total),0);
+      document.getElementById('printArea').innerHTML = type === 'external'
+        ? `<h3 style="text-align:center;margin:0;">MERCADINHO LEAL — Relatório Contábil Externo</h3><p style="text-align:center;font-size:12px;">Proprietário: Fredson Leal • ${new Date().toLocaleString('pt-BR')}</p><hr/><p><strong>Receita Bruta:</strong> ${BRL(gross)}</p><p><strong>Custos:</strong> ${BRL(cost)}</p><p><strong>Receita Líquida:</strong> ${BRL(net)}</p><p><strong>Fiados em Aberto:</strong> ${BRL(fiadoOpen)}</p><p><strong>Anunciantes:</strong> ${state.advertisers.length}</p>`
+        : `<h3 style="text-align:center;margin:0;">MERCADINHO LEAL — Relatório Contábil Interno</h3><p style="text-align:center;font-size:12px;">${new Date().toLocaleString('pt-BR')}</p><hr/><h4>Produtos</h4><ul>${state.products.map(p=>`<li>[${p.category||'Mercearia'}] ${p.name} — Custo: ${BRL(p.cost)} — Margem: ${p.margin}% — Estoque: ${p.stock}</li>`).join('')}</ul><h4>Fornecedores</h4><ul>${state.suppliers.map(s=>`<li>${s.name} (${s.cat}) — ${s.phone}</li>`).join('')}</ul>`;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    // Carrinho & Checkout
+    function renderCart() {
+      const sel = document.getElementById('checkoutClient');
+      sel.innerHTML = canViewFiadosAdmin()
+        ? `<option value="">Avulso / Balcão</option>` + state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
+        : `<option value="self">${currentSession.name}</option>`;
+      document.getElementById('fiadoDueDate').value = todayISO();
+      document.getElementById('cartItemsList').innerHTML = !cart.length ? '<div style="text-align:center;padding:24px;color:var(--muted);font-weight:700;">Seu carrinho está vazio.</div>' : cart.map(it => {
+        const p = state.products.find(x => x.id === it.id);
+        return `<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #e2e8f0;"><strong>${it.qty}x ${p.name}</strong><strong style="color:var(--leal-red);">${BRL(calcSalePrice(p.cost, p.margin) * it.qty)}</strong></div>`;
+      }).join('');
+      updateCartTotals();
+    }
+    function clearCart() { cart = []; document.getElementById('cartBadge').textContent = '0'; renderCart(); }
+    function togglePaymentExtras() {
+      const m = document.querySelector('input[name="payMethod"]:checked').value;
+      document.getElementById('cashExtra').classList.toggle('hidden', m !== 'Dinheiro');
+      document.getElementById('fiadoExtra').classList.toggle('hidden', m !== 'Fiado');
+    }
+    function updateCartTotals() {
+      const sub = cart.reduce((a, it) => { const p = state.products.find(x => x.id === it.id); return a + (p ? calcSalePrice(p.cost, p.margin) * it.qty : 0); }, 0);
+      const fee = Number(document.getElementById('checkoutDeliveryFee').value || 0);
+      document.getElementById('cartSubtotal').textContent = BRL(sub);
+      document.getElementById('cartFeeDisplay').textContent = BRL(fee);
+      document.getElementById('cartTotalDisplay').textContent = BRL(sub + fee);
+      return { sub, fee, total: sub + fee };
+    }
+    function finalizeSale() {
+      if (!cart.length) return showToast('Carrinho vazio!', 'warn');
+      const m = document.querySelector('input[name="payMethod"]:checked').value;
+      const cid = document.getElementById('checkoutClient').value;
+      const client = state.clients.find(c => c.id === cid);
+      if (m === 'Fiado' && canViewFiadosAdmin() && !client) return showToast('Selecione um cliente para Fiado!', 'error');
+      const { fee, total } = updateCartTotals();
+      let costTotal = 0;
+      const items = cart.map(it => {
+        const p = state.products.find(x => x.id === it.id);
+        p.stock = Math.max(0, p.stock - it.qty);
+        costTotal += p.cost * it.qty;
+        return { name: p.name, qty: it.qty, price: calcSalePrice(p.cost, p.margin) };
+      });
+      const buyer = client ? client.name : (canViewFiadosAdmin() ? 'Avulso' : currentSession.name);
+      state.sales.push({ id: uid(), date: todayISO(), clientName: buyer, total, costTotal, method: m });
+      const dueDate = document.getElementById('fiadoDueDate').value || todayISO();
+      if (m === 'Fiado') {
+        appendFiadoToAdminVault({ id: uid(), clientName: buyer, phone: client ? client.phone : state.config.whatsapp, items: items.map(i=>`${i.name} (${i.qty}x)`).join(', '), total, purchaseDate: todayISO(), dueDate, status: 'Pendente' });
+      }
+      saveState();
+      document.getElementById('printArea').innerHTML = `
+        <h3 style="text-align:center;color:var(--leal-red);margin:0;">MERCADINHO LEAL</h3>
+        <p style="text-align:center;font-size:12px;">Comprovante de Compra — ${m}</p><hr/>
+        ${items.map(i=>`<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${i.qty}x ${i.name}</span><span>${BRL(i.price*i.qty)}</span></div>`).join('')}
+        <hr/><div style="text-align:right;font-weight:900;color:var(--leal-red);">Total: ${BRL(total)} (Entrega: ${BRL(fee)})</div>
+        ${m === 'Fiado' ? `<p style="font-size:11px;background:#fefce8;padding:8px;border-radius:8px;">Fiado registrado (venc. ${dueDate}). Detalhes de cobrança restritos ao administrador.</p>` : ''}
+      `;
+      const wa = document.getElementById('receiptWaBtn');
+      const waDigits = String(state.config.whatsapp || '').replace(/\D/g, '');
+      if (waDigits) {
+        wa.classList.remove('hidden');
+        wa.onclick = () => window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(`Comprovante Mercadinho Leal (${m}) - Total: ${BRL(total)}`)}`, '_blank');
+      } else {
+        wa.classList.add('hidden');
+      }
+      document.getElementById('receiptModal').classList.remove('hidden');
+      clearCart();
+      renderVitrine();
+    }
+    function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
+
+    function openContractModal() {
+      if (!canViewFiadosAdmin()) return;
+      document.getElementById('contractBody').innerHTML = `<p><strong>CONTRATADA:</strong> MERCADINHO LEAL (Fredson Leal).</p><p><strong>CONTRATANTE:</strong> ${document.getElementById('advCompany').value || '[Empresa]'}</p><p><strong>PLANO:</strong> ${document.getElementById('advPlan').value}</p>`;
+      document.getElementById('contractModal').classList.remove('hidden');
+    }
+    function closeContractModal() { document.getElementById('contractModal').classList.add('hidden'); }
+    function confirmContract() { closeContractModal(); showToast('Contrato assinado!'); }
+
+    document.getElementById('profileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentSession.name = document.getElementById('profName').value.trim();
+      if (canViewFiadosAdmin()) {
+        state.auth.admin.name = currentSession.name;
+        state.config.whatsapp = document.getElementById('cfgWhatsapp').value.trim();
+        state.config.deliveryFee = Number(document.getElementById('cfgDeliveryFee').value || 0);
+        saveState();
+      }
+      renderSidebarMenu(); showToast('Perfil atualizado!');
+    });
+
+    function openDeliveryWhatsApp(e) {
+      e.preventDefault();
+      const digits = String(state.config.whatsapp || '').replace(/\D/g, '');
+      if (!digits) return showToast('Configure o WhatsApp de entregas no Perfil (Admin).', 'warn');
+      window.open(`https://wa.me/${digits}`, '_blank');
+    }
+
+    // Inicialização respeitando ?convite=cliente ou ?convite=admin
+    (function initConviteParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const convite = norm(params.get('convite'));
+        if (convite === 'admin') switchLoginRole('admin');
+        else switchLoginRole('client');
+      } catch (_) {
+        switchLoginRole('client');
+      }
+    })();
+  </script>
+</body>
+</html>
