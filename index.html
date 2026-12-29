@@ -74,31 +74,61 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: nowrap;
       gap: 8px;
       box-shadow: 0 4px 14px rgba(7,25,82,0.28);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
       font-weight: 900;
       letter-spacing: 0.02em;
       font-size: 15px;
+      white-space: nowrap;
     }
     .brand span { color: var(--leal-yellow); }
-    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .social-pill {
-      width: 28px;
-      height: 28px;
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Social Icons (Footer) */
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .social-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.22);
       color: #fff;
-      font-size: 10px;
-      font-weight: 900;
-      border: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28);
     }
+    .social-btn:hover { transform: translateY(-2px) scale(1.06); }
+    .social-btn.wa { background: #25D366; }
+    .social-btn.ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+    .social-btn.fb { background: #1877F2; }
+    .social-btn.tt { background: #000000; border-color: #25F4EE; }
+    .social-btn.sh { background: #0D2B8C; border-color: var(--leal-yellow); }
 
     /* ===== HORÁRIOS DE FUNCIONAMENTO 3D ===== */
     .hours-3d-banner {
@@ -369,10 +399,14 @@
     .admin-tabs {
       display: flex;
       gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 10px;
+      margin-bottom: 10px;
     }
     .tab-btn {
+      flex: 0 0 auto;
       padding: 6px 12px;
       border-radius: 999px;
       border: 1.5px solid var(--border);
@@ -380,6 +414,7 @@
       color: var(--leal-blue-dark);
       font-size: 12px;
       font-weight: 800;
+      white-space: nowrap;
     }
     .tab-btn.active {
       background: var(--leal-blue);
@@ -388,7 +423,7 @@
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 8px;
       align-items: end;
     }
@@ -559,31 +594,31 @@
       box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
 
-    /* ===== ROBOZINHO WHATSAPP ===== */
+    /* ===== ROBOZINHO WHATSAPP (MODELO SUPORTE SEM TEXTO) ===== */
     .wa-bot-fab {
       position: fixed;
-      right: 16px;
-      bottom: 18px;
+      right: 14px;
+      bottom: 16px;
       z-index: 70;
-      background: #25D366;
-      color: #fff;
-      border: 3px solid #fff;
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 900;
+      background: transparent;
+      border: none;
+      padding: 0;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 7px;
-      box-shadow: 0 10px 24px rgba(37,211,102,0.45);
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.28));
+      transition: transform .18s ease;
     }
+    .wa-bot-fab:hover { transform: translateY(-2px) scale(1.04); }
+    .wa-bot-fab:active { transform: scale(0.95); }
+
     .wa-chat-modal {
       position: fixed;
       right: 14px;
-      bottom: 72px;
-      width: 340px;
-      max-width: calc(100vw - 28px);
-      height: 460px;
+      bottom: 78px;
+      width: 390px;
+      max-width: calc(100vw - 24px);
+      height: 600px;
       max-height: calc(100vh - 96px);
       z-index: 75;
       border-radius: 16px;
@@ -597,7 +632,7 @@
     .wa-chat-head {
       background: #075E54;
       color: #fff;
-      padding: 9px 12px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -606,17 +641,17 @@
     .wa-chat-body {
       flex: 1;
       overflow-y: auto;
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .wa-bubble {
       max-width: 86%;
-      padding: 7px 10px;
+      padding: 8px 11px;
       border-radius: 10px;
-      font-size: 12px;
-      line-height: 1.38;
+      font-size: 12.5px;
+      line-height: 1.4;
       box-shadow: 0 1px 2px rgba(0,0,0,0.12);
     }
     .wa-bubble.bot { align-self: flex-start; background: #fff; color: #0F172A; }
@@ -726,52 +761,515 @@
       background: var(--leal-blue-dark);
       color: #fff;
       text-align: center;
-      padding: 14px;
+      padding: 16px 14px 20px;
       border-top: 3px solid var(--leal-yellow);
       font-size: 12px;
     }
     footer strong { color: var(--leal-yellow); }
 
-    /* ===== AJUSTE MOBILE: MESMA ORGANIZAÇÃO DO COMPUTADOR ===== */
+    /* ===== LICENÇA E PLANOS DA PLATAFORMA ===== */
+    .license-section-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #F8FAFC, #EFF6FF);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .license-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .license-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .license-badge.ativo { background: #DCFCE7; color: #166534; }
+    .license-badge.trial { background: #FEF9C3; color: #854D0E; }
+    .license-badge.vencido { background: #FEE2E2; color: #991B1B; }
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .plan-card {
+      position: relative;
+      background: #fff;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .plan-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--leal-blue);
+      box-shadow: 0 8px 18px rgba(13,43,140,0.12);
+    }
+    .plan-card.featured {
+      border-color: var(--leal-yellow);
+      background: linear-gradient(180deg, #FEFCE8 0%, #FFFFFF 60%);
+      box-shadow: 0 8px 20px rgba(217,119,6,0.16);
+    }
+    .plan-ribbon {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--leal-red);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .plan-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--leal-blue-dark);
+      margin-top: 4px;
+    }
+    .plan-price {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--leal-red);
+    }
+    .plan-period {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .license-activate-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+      background: #fff;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .modal-plan-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .modal-plan-pill {
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--leal-blue-dark);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .modal-plan-pill.active {
+      background: var(--leal-blue);
+      color: #fff;
+      border-color: var(--leal-blue);
+    }
+    .pix-box {
+      background: #F0FDF4;
+      border: 1.5px dashed #16A34A;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* ===== CART CONTROLS & PROGRESS ===== */
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 13px;
+    }
+    .cart-qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #F1F5F9;
+      border-radius: 999px;
+      padding: 2px 5px;
+    }
+    .cart-qty-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
+      background: #fff;
+      color: var(--leal-blue-dark);
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+    .cart-trash-btn {
+      border: none;
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+    .scratch-progress-box {
+      background: linear-gradient(135deg, #071952, #0D2B8C);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      border: 1.5px solid var(--leal-yellow);
+    }
+    .scratch-progress-track {
+      height: 8px;
+      background: rgba(255,255,255,0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .scratch-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FFD400, #F59E0B);
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+    .scratch-unlock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #FFD400, #FDE047);
+      color: #071952;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    /* ===== RASPADINHA VIRTUAL 3x3 SOFISTICADA ===== */
+    .scratch-modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(160deg, #071952 0%, #0D2B8C 55%, #071952 100%);
+      border: 3px solid var(--leal-yellow);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 28px rgba(255,212,0,0.28);
+      color: #fff;
+    }
+    .scratch-modal-head {
+      background: linear-gradient(90deg, rgba(255,212,0,0.18), rgba(255,212,0,0.06));
+      border-bottom: 1px solid rgba(255,212,0,0.35);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scratch-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--leal-yellow);
+      letter-spacing: 0.02em;
+    }
+    .scratch-subtitle {
+      font-size: 11px;
+      color: #E2E8F0;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .scratch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      background: rgba(255,255,255,0.07);
+      padding: 10px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255,212,0,0.45);
+    }
+    .scratch-cell {
+      position: relative;
+      height: 82px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFFFFF, #FEFCE8);
+      border: 2px solid #FACC15;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+    .scratch-cell-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      color: #071952;
+      pointer-events: none;
+    }
+    .scratch-cell-emoji {
+      font-size: 24px;
+      line-height: 1.1;
+    }
+    .scratch-cell-text {
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-top: 2px;
+      color: #0D2B8C;
+    }
+    .scratch-cell canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .scratch-cell.win-highlight {
+      background: linear-gradient(135deg, #FEF08A, #FDE047);
+      border-color: #FFFFFF;
+      box-shadow: 0 0 16px rgba(255,212,0,0.9);
+      animation: scratchWinPulse 1s ease-in-out infinite;
+    }
+    @keyframes scratchWinPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .scratch-result-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,212,0,0.45);
+    }
+    .scratch-coupon-code {
+      display: inline-block;
+      margin: 6px 0;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: var(--leal-yellow);
+      color: var(--leal-blue-dark);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      border: 2px dashed var(--leal-blue-dark);
+    }
+
+    /* ===== CONFIG CARDS (RASPADINHA & MULTI-LOJAS) ===== */
+    .scratch-config-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+      border: 1.5px solid #F59E0B;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .prize-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid #F59E0B;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #071952;
+    }
+    .multistore-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #F0F9FF, #E0F2FE);
+      border: 1.5px solid #38BDF8;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .prize-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid #F59E0B;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #071952;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .prize-chip:hover {
+      background: #FEF3C7;
+      transform: translateY(-1px);
+    }
+    .prize-chip.selected {
+      background: #0D2B8C;
+      color: #FFD400;
+      border-color: #FFD400;
+    }
+    .raffle-config-card {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+      border: 1.5px solid #10B981;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    /* ===== PAINEL DE TV: SORTEIO AO VIVO ===== */
+    .raffle-tv-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: radial-gradient(circle at top, #0D2B8C 0%, #050C26 60%, #020617 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .raffle-tv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid rgba(255,212,0,0.4);
+      margin-bottom: 16px;
+    }
+    .raffle-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #E50914;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      animation: alarmPulse 1.3s infinite;
+    }
+    .raffle-tv-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .raffle-ball-arena {
+      background: rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,212,0,0.5);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .raffle-main-ball {
+      width: 138px;
+      height: 138px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 28%, #FFFBEB, #FFD400 58%, #D97706 100%);
+      color: #071952;
+      font-size: 52px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 5px solid #fff;
+      box-shadow: 0 0 36px rgba(255,212,0,0.7), inset 0 -8px 16px rgba(0,0,0,0.22);
+    }
+    .raffle-main-ball.spinning {
+      animation: raffleSpin 0.18s linear infinite;
+    }
+    @keyframes raffleSpin {
+      0% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.06) rotate(8deg); }
+      100% { transform: scale(1) rotate(-8deg); }
+    }
+    .raffle-drawn-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .raffle-mini-ball {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #FFFFFF, #38BDF8 65%, #0284C7 100%);
+      color: #071952;
+      font-weight: 900;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    }
+    .raffle-winners-panel {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .raffle-winner-item {
+      background: linear-gradient(135deg, rgba(255,212,0,0.18), rgba(22,163,74,0.18));
+      border: 1.5px solid #FFD400;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     @media (max-width: 768px) {
-      main { padding: 10px; }
-      .card { padding: 10px; }
-      .admin-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 10px;
+      .raffle-tv-stage {
+        grid-template-columns: 1fr;
       }
-      .tab-btn {
-        flex: 0 0 auto;
-        padding: 6px 10px;
-        font-size: 11.5px;
-        white-space: nowrap;
+      .raffle-main-ball {
+        width: 112px;
+        height: 112px;
+        font-size: 40px;
       }
-      #tab-overview .form-grid {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 8px !important;
-      }
-      #tab-overview .card {
-        padding: 9px 7px !important;
-        text-align: center;
-      }
-      #tab-overview .card strong {
-        font-size: 10.5px;
-        display: block;
-        line-height: 1.2;
-      }
-      #tab-overview .card div {
-        font-size: 18px !important;
-        margin-top: 2px;
-      }
-      .form-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-      }
-      .topbar { padding: 7px 10px; }
-      .brand { font-size: 13px; }
     }
   </style>
 </head>
@@ -824,15 +1322,12 @@
   <!-- APP VIEW -->
   <div id="appView" class="hidden" style="display:flex;flex-direction:column;min-height:100vh;">
     <header class="topbar">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-yellow" style="padding:6px 10px;" onclick="toggleSidebar(true)">☰</button>
+      <div class="topbar-left">
+        <button type="button" class="btn btn-yellow" style="padding:6px 10px;flex-shrink:0;" onclick="toggleSidebar(true)">☰</button>
         <div class="brand">MERCADINHO <span>LEAL</span></div>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="social-pill" style="background:#25D366;" onclick="openRealWhatsAppFromChat()" title="WhatsApp">WA</button>
-        <button type="button" class="social-pill" style="background:#E1306C;" onclick="showToast('Instagram em configuração.')" title="Instagram">IG</button>
-        <button type="button" class="social-pill" style="background:#1877F2;" onclick="showToast('Facebook em configuração.')" title="Facebook">FB</button>
-        <button type="button" class="social-pill" style="background:#0D2B8C;border:1px solid #FFD400;" onclick="openShareModal()" title="Divulgar Loja">🔗</button>
+        <button type="button" id="raffleTopBtn" class="btn btn-green" style="padding:5px 10px;font-size:12px;" onclick="openRaffleTV()">📺 Sorteio</button>
         <button type="button" id="alarmBtn" class="btn btn-yellow hidden" style="padding:5px 10px;font-size:12px;" onclick="openFiadosFromBell()">🔔 <span id="alarmCount">0</span></button>
         <button type="button" class="btn btn-red" style="padding:5px 10px;font-size:12px;" onclick="openCartModal()">🛒 <span id="cartCount">0</span></button>
       </div>
@@ -861,7 +1356,6 @@
     <div id="heroSection" class="hero-mini">
       <div>
         <div style="font-size:18px;font-weight:900;color:#FFD400;">Mercadinho Leal</div>
-        <div style="font-size:11px;">Proprietário: Fredson Leal</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <span class="hero-pill" style="background:#FFD400;color:#071952;">Qualidade e Preço Justo!</span>
@@ -1083,25 +1577,242 @@
           </div>
 
           <div id="tab-config" class="hidden">
-            <form id="configForm" class="form-grid">
+            <form id="configForm" class="form-grid" style="max-width:480px;">
               <div>
-                <label class="field-label">WhatsApp da Loja (com DDI 55)</label>
+                <label class="field-label">WhatsApp da Loja (com DDD, ex: 5586999999999)</label>
                 <input id="cfgWhatsapp" class="input" placeholder="5586999999999" />
               </div>
               <div>
                 <label class="field-label">Taxa de Entrega (R$)</label>
                 <input id="cfgDelivery" class="input" type="number" step="0.01" value="0" />
               </div>
-              <div>
+              <div style="display:flex;align-items:flex-end;">
                 <button type="submit" class="btn btn-primary" style="width:100%;">Salvar Configurações</button>
               </div>
             </form>
+
+            <!-- BLOCO DE LICENÇA E PLANOS DA PLATAFORMA -->
+            <div class="license-section-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:15px;font-weight:900;color:#071952;">🔐 Licença e Planos da Plataforma</div>
+                  <div style="font-size:11px;color:#475569;font-weight:600;">Gerencie o acesso do aplicativo independentemente da faixa de anúncios.</div>
+                </div>
+                <button type="button" class="btn btn-green" onclick="openLicenseModal(licenseState.plan || 'Semestral')">💳 Renovar via Pix / WhatsApp</button>
+              </div>
+
+              <div class="license-status-bar">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span id="licStatusBadge" class="license-badge trial">Em Teste</span>
+                  <span style="font-size:12.5px;font-weight:800;color:#071952;">Plano: <span id="licPlanName">Teste (7 dias)</span></span>
+                </div>
+                <div style="font-size:12px;font-weight:700;color:#475569;">Validade: <strong id="licExpiryDate" style="color:#0D2B8C;">—</strong></div>
+              </div>
+
+              <div class="plans-grid">
+                <div class="plan-card">
+                  <div class="plan-name">Mensal</div>
+                  <div class="plan-price">R$ 39,90</div>
+                  <div class="plan-period">por mês • +30 dias</div>
+                  <button type="button" class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="openLicenseModal('Mensal')">Selecionar / Renovar</button>
+                </div>
+                <div class="plan-card featured">
+                  <span class="plan-ribbon">⭐ Melhor custo-benefício</span>
+                  <div class="plan-name">Semestral</div>
+                  <div class="plan-price">R$ 79,90</div>
+                  <div class="plan-period">por semestre • +180 dias</div>
+                  <button type="button" class="btn btn-red" style="width:100%;margin-top:4px;" onclick="openLicenseModal('Semestral')">Selecionar / Renovar</button>
+                </div>
+                <div class="plan-card">
+                  <div class="plan-name">Anual</div>
+                  <div class="plan-price">R$ 399,90</div>
+                  <div class="plan-period">por ano • +365 dias</div>
+                  <button type="button" class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="openLicenseModal('Anual')">Selecionar / Renovar</button>
+                </div>
+              </div>
+
+              <div class="license-activate-row">
+                <div style="flex:1;min-width:200px;">
+                  <label class="field-label">Chave de Licença (ex: LEAL-2026-PRO)</label>
+                  <input id="directLicenseKeyInput" class="input" type="text" placeholder="Cole sua chave de ativação..." />
+                </div>
+                <button type="button" class="btn btn-yellow" onclick="activateLicenseFromConfig()">🔑 Ativar Chave</button>
+              </div>
+            </div>
+
+            <!-- BLOCO DE CONFIGURAÇÃO DA RASPADINHA VIRTUAL -->
+            <div class="scratch-config-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:15px;font-weight:900;color:#071952;">🎰 Configuração da Raspadinha Virtual</div>
+                  <div style="font-size:11px;color:#78350F;font-weight:600;">Personalize o prêmio, valor mínimo e chance de vitória da sua raspadinha 3x3.</div>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#071952;background:#fff;padding:5px 10px;border-radius:999px;border:1.5px solid #F59E0B;cursor:pointer;">
+                  <input id="scrEnabled" type="checkbox" checked /> Ativar Raspadinha
+                </label>
+              </div>
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div>
+                  <label class="field-label">Nome exibido na Raspadinha</label>
+                  <input id="scrTitleName" class="input" type="text" placeholder="Ex: Mercadinho Leal" />
+                </div>
+                <div>
+                  <label class="field-label">Valor mínimo de compra (R$)</label>
+                  <input id="scrMinPurchase" class="input" type="number" step="0.01" min="0" value="100" />
+                </div>
+                <div>
+                  <label class="field-label">Chance de prêmio (%)</label>
+                  <input id="scrWinChance" class="input" type="number" step="1" min="0" max="100" value="40" />
+                </div>
+              </div>
+              <div style="margin-bottom:8px;">
+                <label class="field-label">Lista de Prêmios (clique no prêmio para editar/selecionar ou no × para remover)</label>
+                <div id="scrPrizesList" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                  <input id="scrNewPrizeEmoji" class="input" style="width:68px;text-align:center;" type="text" placeholder="🎁" maxlength="4" />
+                  <input id="scrNewPrizeText" class="input" style="flex:1;min-width:160px;" type="text" placeholder="Ex: R$ 10,00 OFF" />
+                  <button type="button" id="scrAddPrizeBtn" class="btn btn-primary" onclick="addScratchPrize()">+ Adicionar Prêmio</button>
+                  <button type="button" id="scrCancelEditBtn" class="btn btn-outline hidden" onclick="cancelEditScratchPrize()">Cancelar</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <button type="button" class="btn btn-red" onclick="saveScratchConfig()">💾 Salvar Configurações</button>
+                <button type="button" class="btn btn-yellow" onclick="openScratchModal(true)">🧪 Testar Raspadinha</button>
+              </div>
+            </div>
+
+            <!-- RELATÓRIO TÉCNICO & GRÁFICOS DA RASPADINHA -->
+            <div class="card" style="margin-top:14px;background:#F8FAFC;border:1.5px solid #CBD5E1;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+            <!-- BLOCO DE CONFIGURAÇÃO DE SORTEIOS AO VIVO -->
+            <div class="raffle-config-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:15px;font-weight:900;color:#065F46;">📺 Sorteios ao Vivo (Painel de TV)</div>
+                  <div style="font-size:11px;color:#047857;font-weight:600;">Configure data, hora, canais e regra de compras para gerar números da sorte.</div>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#065F46;background:#fff;padding:5px 10px;border-radius:999px;border:1.5px solid #10B981;cursor:pointer;">
+                  <input id="rafEnabled" type="checkbox" checked /> Ativar Sorteios
+                </label>
+              </div>
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div>
+                  <label class="field-label">Título / Prêmio do Sorteio</label>
+                  <input id="rafTitle" class="input" placeholder="Ex: Cesta Básica Gigante" />
+                </div>
+                <div>
+                  <label class="field-label">Data e Hora do Sorteio</label>
+                  <input id="rafDateTime" class="input" type="datetime-local" />
+                </div>
+                <div>
+                  <label class="field-label">Valor mín. p/ 1 número (R$)</label>
+                  <input id="rafMinPurchase" class="input" type="number" step="0.01" value="300" />
+                </div>
+                <div>
+                  <label class="field-label">Canais de Transmissão</label>
+                  <input id="rafChannels" class="input" placeholder="Ex: Plataforma, Instagram, YouTube" />
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <button type="button" class="btn btn-green" onclick="saveRaffleConfig()">💾 Salvar Config. do Sorteio</button>
+                <button type="button" class="btn btn-primary" onclick="openRaffleTV()">📺 Abrir Painel de TV Ao Vivo</button>
+              </div>
+              <form id="raffleTicketForm" class="form-grid" style="background:#fff;padding:10px;border-radius:12px;border:1px solid #A7F3D0;">
+                <div>
+                  <label class="field-label">Nome do Cliente *</label>
+                  <input id="rafClientName" class="input" required placeholder="Ex: João Pereira" />
+                </div>
+                <div>
+                  <label class="field-label">WhatsApp</label>
+                  <input id="rafClientPhone" class="input" placeholder="(86) 99999-9999" />
+                </div>
+                <div>
+                  <label class="field-label">Valor da Compra (R$)</label>
+                  <input id="rafPurchaseVal" class="input" type="number" step="0.01" value="300" />
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-yellow" style="width:100%;">🎟️ Gerar Número</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- BLOCO MULTI-LOJAS & SINCRONIZAÇÃO -->
+            <div class="multistore-card">
+              <div style="margin-bottom:10px;">
+                <div style="font-size:15px;font-weight:900;color:#071952;">🏪 Gerenciamento Multi-Lojas & Sincronização</div>
+                <div style="font-size:11px;color:#0C4A6E;font-weight:600;">Administre vários mercados no mesmo aplicativo com dados isolados e backup em JSON.</div>
+              </div>
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div style="grid-column: span 2;">
+                  <label class="field-label">Loja / Unidade Ativa</label>
+                  <select id="activeStoreSelect" class="input" onchange="switchActiveStore(this.value)"></select>
+                </div>
+                <div>
+                  <button type="button" class="btn btn-primary" style="width:100%;" onclick="exportStoreBackup()">⬇️ Exportar Backup (.json)</button>
+                </div>
+                <div>
+                  <label class="btn btn-outline" style="width:100%;cursor:pointer;margin:0;">
+                    ⬆️ Importar / Sincronizar (.json)
+                    <input type="file" accept=".json,application/json" style="display:none;" onchange="importStoreBackup(event)" />
+                  </label>
+                </div>
+              </div>
+              <form id="newStoreForm" class="form-grid" style="background:#fff;padding:10px;border-radius:12px;border:1px solid #BAE6FD;">
+                <div>
+                  <label class="field-label">Nome da Nova Loja *</label>
+                  <input id="newStoreName" class="input" required placeholder="Ex: Mercadinho Filial 2" />
+                </div>
+                <div>
+                  <label class="field-label">WhatsApp da Loja</label>
+                  <input id="newStoreWhatsapp" class="input" placeholder="5586999999999" />
+                </div>
+                <div>
+                  <label class="field-label">Chave / ID (opcional)</label>
+                  <input id="newStoreKey" class="input" placeholder="Ex: filial2" />
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-green" style="width:100%;">+ Cadastrar Loja</button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
     <footer>
+      <div class="footer-socials">
+        <button type="button" class="social-btn wa" onclick="window.open('https://web.whatsapp.com/', '_blank')" title="Abrir WhatsApp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/>
+          </svg>
+        </button>
+        <button type="button" class="social-btn ig" onclick="window.open('https://www.instagram.com/', '_blank')" title="Abrir Instagram">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+          </svg>
+        </button>
+        <button type="button" class="social-btn fb" onclick="window.open('https://www.facebook.com/', '_blank')" title="Abrir Facebook">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/>
+          </svg>
+        </button>
+        <button type="button" class="social-btn tt" onclick="window.open('https://www.tiktok.com/', '_blank')" title="Abrir TikTok">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.71a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.14z"/>
+          </svg>
+        </button>
+        <button type="button" class="social-btn sh" onclick="openShareModal()" title="Divulgar Loja">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </button>
+      </div>
       <strong>MERCADINHO LEAL</strong><br />
       Proprietário: Fredson Leal — © 2026
     </footer>
@@ -1120,7 +1831,7 @@
     <nav class="sidebar-nav">
       <button type="button" class="sidebar-item" onclick="navigateView('storefront')">🏪 Vitrine</button>
       <button type="button" id="sidebarAdminBtn" class="sidebar-item hidden" onclick="navigateView('admin')">👑 Painel Admin</button>
-      <button type="button" class="sidebar-item" onclick="openCartModal()">🛒 Carrinho</button>
+      <button type="button" class="sidebar-item" onclick="toggleSidebar(false);openCartModal()">🛒 Carrinho</button>
       <button type="button" class="sidebar-item" onclick="openShareModal()">📢 Divulgar Loja</button>
     </nav>
     <div style="padding:12px;">
@@ -1129,38 +1840,127 @@
   </aside>
 
   <!-- CART MODAL -->
-  <div id="cartModal" class="modal-backdrop hidden">
+  <div id="cartModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeCartModal()">
     <div class="modal-box">
-      <div class="modal-head"><span>🛒 Seu Carrinho</span><button type="button" style="background:none;border:none;color:#fff;font-size:16px;" onclick="closeCartModal()">✕</button></div>
+      <div class="modal-head">
+        <span>🛒 Meu Carrinho</span>
+        <button type="button" style="background:none;border:none;color:#fff;font-size:16px;" onclick="closeCartModal()">✕</button>
+      </div>
       <div id="cartModalBody" class="modal-body"></div>
     </div>
   </div>
 
   <!-- SHARE MODAL -->
-  <div id="shareStoreModal" class="modal-backdrop hidden">
+  <div id="shareStoreModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeShareModal()">
     <div class="modal-box">
-      <div class="modal-head"><span>📢 Divulgar Mercadinho Leal</span><button type="button" style="background:none;border:none;color:#fff;font-size:16px;" onclick="closeShareModal()">✕</button></div>
-      <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
-        <input id="shareLinkInput" class="input" readonly value="https://newcinechat-bot.github.io/mercadinho-leal/" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" class="btn btn-primary" onclick="copyStoreLink()">📋 Copiar Link</button>
-          <button type="button" class="btn btn-green" onclick="shareStoreWhatsApp()">WhatsApp</button>
+      <div class="modal-head">
+        <span>📢 Divulgar Mercadinho Leal</span>
+        <button type="button" style="background:none;border:none;color:#fff;font-size:16px;" onclick="closeShareModal()">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;color:#475569;">Copie ou compartilhe o link oficial da loja:</div>
+        <div style="display:flex;gap:6px;">
+          <input id="shareLinkInput" class="input" readonly value="https://newcinechat-bot.github.io/mercadinho-leal/" />
+          <button type="button" class="btn btn-primary" onclick="copyStoreLink()">Copiar</button>
+        </div>
+        <button type="button" class="btn btn-green" style="width:100%;" onclick="shareStoreWhatsApp()">Compartilhar no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LICENSE RENEWAL MODAL -->
+  <div id="licenseModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeLicenseModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🔐 Renovar Licença da Plataforma</span>
+        <button type="button" style="background:none;border:none;color:#fff;font-size:16px;" onclick="closeLicenseModal()">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <div class="field-label">Escolha o plano desejado:</div>
+          <div class="modal-plan-pills">
+            <button type="button" id="licPillMensal" class="modal-plan-pill" onclick="selectModalPlan('Mensal')">Mensal<br>R$ 39,90</button>
+            <button type="button" id="licPillSemestral" class="modal-plan-pill" onclick="selectModalPlan('Semestral')">Semestral<br>R$ 79,90</button>
+            <button type="button" id="licPillAnual" class="modal-plan-pill" onclick="selectModalPlan('Anual')">Anual<br>R$ 399,90</button>
+          </div>
+          <div id="licModalSummary" style="font-size:12.5px;font-weight:800;color:#0D2B8C;text-align:center;">Plano selecionado: Semestral — R$ 79,90 (+180 dias)</div>
+        </div>
+
+        <div class="pix-box">
+          <div style="font-size:11.5px;font-weight:900;color:#166534;margin-bottom:5px;">💠 Pix Copia e Cola</div>
+          <div style="display:flex;gap:6px;">
+            <input id="pixKeyInput" class="input" readonly value="00020126360014BR.GOV.BCB.PIX0114MERCADINHOLEAL5204000053039865802BR5915MERCADINHO LEAL6008TERESINA62070503***6304" style="font-size:11px;" />
+            <button type="button" class="btn btn-green" style="white-space:nowrap;" onclick="copyPixKey()">Copiar Chave Pix</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-green" style="width:100%;" onclick="sendLicenseReceiptWhatsApp()">📲 Enviar Comprovante no WhatsApp</button>
+
+        <div style="border-top:1px solid #E2E8F0;padding-top:10px;display:flex;flex-direction:column;gap:6px;">
+          <label class="field-label">Já recebeu sua chave liberada? Cole abaixo:</label>
+          <input id="modalLicenseKeyInput" class="input" type="text" placeholder="Ex: LEAL-2026-ATIVADO" />
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="confirmLicenseActivation()">✅ Confirmar Ativação</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ROBOZINHO WHATSAPP -->
-  <button type="button" id="waBotFab" class="wa-bot-fab hidden" onclick="toggleWaChat()">🤖 WhatsApp</button>
-
-  <div id="waChatModal" class="wa-chat-modal hidden">
-    <div class="wa-chat-head">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:20px;">🤖</span>
-        <div>
-          <div style="font-weight:900;font-size:13px;">Robô Mercadinho Leal</div>
-          <div style="font-size:10px;opacity:0.9;">• online</div>
+  <!-- RASPADINHA VIRTUAL 3x3 MODAL -->
+  <div id="scratchModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeScratchModal()">
+    <div class="scratch-modal-box">
+      <div class="scratch-modal-head">
+        <span id="scratchModalTitle" class="scratch-title">🎰 Raspadinha Mercadinho Leal</span>
+        <button type="button" style="background:none;border:none;color:#fff;font-size:18px;" onclick="closeScratchModal()">✕</button>
+      </div>
+      <div style="padding:14px;">
+        <div class="scratch-subtitle">Raspe as <strong>9 casas</strong> abaixo. Combine <strong>3 iguais</strong> para ganhar desconto na próxima compra!</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:11.5px;font-weight:800;color:#FDE047;">
+          <span>Reveladas: <span id="scratchRevealedCount">0</span>/9</span>
+          <button type="button" class="btn btn-yellow" style="padding:4px 10px;font-size:11px;" onclick="revealAllScratchCells()">✨ Raspar Tudo</button>
         </div>
+        <div id="scratchGrid" class="scratch-grid"></div>
+        <div id="scratchResultBox" class="scratch-result-box hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAINEL DE TV: SORTEIO AO VIVO -->
+  <div id="raffleTVModal" class="raffle-tv-backdrop hidden">
+    <div class="raffle-tv-head">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="raffle-live-badge">● AO VIVO</span>
+          <span id="rafTvTitle" style="font-size:18px;font-weight:900;color:#FFD400;">Sorteio Especial Mercadinho Leal</span>
+        </div>
+        <div id="rafTvMeta" style="font-size:12px;color:#CBD5E1;margin-top:3px;">Data/Hora: A definir • Canais: Plataforma, Instagram, YouTube</div>
+      </div>
+      <button type="button" class="btn btn-red" onclick="closeRaffleTV()">✕ Fechar TV</button>
+    </div>
+
+    <div class="raffle-tv-stage">
+      <div class="raffle-ball-arena">
+        <div style="font-size:13px;font-weight:800;color:#93C5FD;letter-spacing:0.05em;text-transform:uppercase;">Globo Oficial da Sorte</div>
+        <div id="rafMainBall" class="raffle-main-ball">??</div>
+        <div id="rafStatusMsg" style="font-size:14px;font-weight:800;color:#FDE047;min-height:22px;">Pronto para sortear!</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" id="rafDrawBtn" class="btn btn-yellow" style="padding:10px 18px;font-size:14px;" onclick="runLiveRaffleDraw()">🎲 Sortear Número</button>
+          <button type="button" class="btn btn-outline" onclick="resetRaffleDraw()">↺ Reiniciar</button>
+        </div>
+        <div style="width:100%;border-top:1px solid rgba(255,255,255,0.18);padding-top:12px;">
+          <div style="font-size:12px;font-weight:800;color:#CBD5E1;">Números Sorteados (<span id="rafDrawnCount">0</span>)</div>
+          <div id="rafDrawnList" class="raffle-drawn-list"></div>
+        </div>
+      </div>
+
+      <div class="raffle-winners-panel">
+        <div style="font-size:15px;font-weight:900;color:#FFD400;">🏆 Ganhadores & Resposta Automática</div>
+        <div style="font-size:11.5px;color:#CBD5E1;">Participantes cadastrados: <strong id="rafTicketsCount" style="color:#fff;">0</strong> (regra: compras acima de <strong id="rafRuleMin" style="color:#FDE047;">R$ 300,00</strong>)</div>
+        <div id="rafWinnersList" style="display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;">
+          <div style="color:#94A3B8;font-size:12px;text-align:center;padding:24px 0;">Nenhum ganhador sorteado ainda.</div>
+        </div>
+      </div>
+    </div>
+  </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="btn btn-yellow" style="padding:4px 8px;font-size:10px;" onclick="openRealWhatsAppFromChat()">WhatsApp</button>
@@ -1186,9 +1986,52 @@
   </div>
 
   <script>
+    const STORES_REGISTRY_KEY = 'mercadinho_leal_stores_registry_v1';
+    const ACTIVE_STORE_ID_KEY = 'mercadinho_leal_active_store_id_v1';
     const STORE_KEY = 'mercadinho_leal_state_v1';
     const FIADOS_VAULT_KEY = 'mercadinho_leal_admin_fiados_vault_v1';
+    const LICENSE_KEY = 'ml_license_v1';
     const STORE_SHARE_URL = 'https://newcinechat-bot.github.io/mercadinho-leal/';
+    const LICENSE_PLANS = {
+      Mensal: { name: 'Mensal', price: 'R$ 39,90', days: 30 },
+      Semestral: { name: 'Semestral', price: 'R$ 79,90', days: 180 },
+      Anual: { name: 'Anual', price: 'R$ 399,90', days: 365 }
+    };
+    const DEFAULT_SCRATCH_CONFIG = {
+      enabled: true,
+      titleName: 'Mercadinho Leal',
+      minPurchase: 100,
+      winChance: 40,
+      prizes: [
+        { emoji: '💰', text: 'R$ 5,00 OFF' },
+        { emoji: '🎁', text: 'R$ 10,00 OFF' },
+        { emoji: '🛵', text: 'Entrega Grátis' },
+        { emoji: '🔥', text: '5% de Desconto' },
+        { emoji: '🥤', text: 'Refri 2L Grátis' }
+      ]
+    };
+
+    function loadStoresRegistry() {
+      try {
+        const raw = localStorage.getItem(STORES_REGISTRY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (_) {}
+      const def = [{ id: 'default', name: 'Mercadinho Leal', whatsapp: '' }];
+      localStorage.setItem(STORES_REGISTRY_KEY, JSON.stringify(def));
+      return def;
+    }
+    let storesRegistry = loadStoresRegistry();
+    let activeStoreId = localStorage.getItem(ACTIVE_STORE_ID_KEY) || storesRegistry[0].id || 'default';
+    function getActiveStoreObj() {
+      return storesRegistry.find(s => s.id === activeStoreId) || storesRegistry[0];
+    }
+    function storeStorageKey(baseKey) {
+      return activeStoreId === 'default' ? baseKey : `${baseKey}__${activeStoreId}`;
+    }
+
     const CATEGORIES = [
       'Carnes & Churrasco',
       'Congelados & Lanches',
@@ -1212,21 +2055,45 @@
       advertisers: [],
       suppliers: [],
       cart: [],
-      config: { whatsapp: '', deliveryFee: 0 }
+      config: { whatsapp: '', deliveryFee: 0 },
+      scratchConfig: structuredClone(DEFAULT_SCRATCH_CONFIG),
+      scratchHistory: [],
+      raffleConfig: {
+        enabled: true,
+        title: 'Cesta Básica Gigante',
+        dateTime: '',
+        minPurchase: 300,
+        channels: 'Plataforma, Instagram, YouTube'
+      },
+      raffleTickets: [],
+      raffleDrawn: []
     };
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORE_KEY);
+        const raw = localStorage.getItem(storeStorageKey(STORE_KEY));
         if (!raw) return structuredClone(defaultState);
-        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          config: { ...defaultState.config, ...(parsed.config || {}) },
+          scratchConfig: {
+            ...structuredClone(DEFAULT_SCRATCH_CONFIG),
+            ...(parsed.scratchConfig || {}),
+            prizes: Array.isArray(parsed.scratchConfig?.prizes) && parsed.scratchConfig.prizes.length
+              ? parsed.scratchConfig.prizes
+              : structuredClone(DEFAULT_SCRATCH_CONFIG.prizes)
+          },
+          scratchHistory: Array.isArray(parsed.scratchHistory) ? parsed.scratchHistory : []
+        };
       } catch (_) {
         return structuredClone(defaultState);
       }
     }
     let state = loadState();
     function saveState() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      localStorage.setItem(storeStorageKey(STORE_KEY), JSON.stringify(state));
     }
 
     function canViewFiadosAdmin() {
@@ -1235,7 +2102,7 @@
     function readAdminFiadosVault() {
       if (!canViewFiadosAdmin()) return [];
       try {
-        const raw = localStorage.getItem(FIADOS_VAULT_KEY);
+        const raw = localStorage.getItem(storeStorageKey(FIADOS_VAULT_KEY));
         return raw ? JSON.parse(raw) : [];
       } catch (_) {
         return [];
@@ -1243,7 +2110,7 @@
     }
     function writeAdminFiadosVault(list) {
       if (!canViewFiadosAdmin()) return;
-      localStorage.setItem(FIADOS_VAULT_KEY, JSON.stringify(list));
+      localStorage.setItem(storeStorageKey(FIADOS_VAULT_KEY), JSON.stringify(list));
     }
 
     function norm(str) {
@@ -1269,10 +2136,10 @@
     function logout() {
       currentUser = null;
       toggleSidebar(false);
-      document.getElementById('waChatModal').classList.add('hidden');
-      document.getElementById('waBotFab').classList.add('hidden');
-      document.getElementById('appView').classList.add('hidden');
-      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('waChatModal')?.classList.add('hidden');
+      document.getElementById('waBotFab')?.classList.add('hidden');
+      document.getElementById('appView')?.classList.add('hidden');
+      document.getElementById('loginView')?.classList.remove('hidden');
       const cart = document.getElementById('loginCartSvg');
       if (cart) cart.classList.remove('exit');
       document.getElementById('loginUser').value = '';
@@ -1304,7 +2171,7 @@
       setTimeout(() => {
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('appView').classList.remove('hidden');
-        document.getElementById('waBotFab').classList.remove('hidden');
+        document.getElementById('waBotFab')?.classList.remove('hidden');
         initAppAfterLogin();
       }, 420);
     });
@@ -1321,6 +2188,11 @@
       renderCatBar();
       renderStorefront();
       renderAdminTables();
+      renderLicenseStatus();
+      renderScratchConfigUI();
+      renderScratchReport();
+      renderRaffleConfigUI();
+      renderMultiStoreUI();
       renderMarquee();
       updateCartBadge();
       if (isAdmin) navigateView('admin'); else navigateView('storefront');
@@ -1609,6 +2481,136 @@
       showToast('Configurações salvas!');
     });
 
+    /* LICENÇA E PLANOS */
+    let selectedLicensePlan = 'Semestral';
+
+    function loadLicenseState() {
+      try {
+        const raw = localStorage.getItem(LICENSE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const trialExp = new Date();
+      trialExp.setDate(trialExp.getDate() + 7);
+      const initial = {
+        status: 'Em Teste',
+        plan: 'Teste (7 dias)',
+        expiresAt: trialExp.toISOString(),
+        key: ''
+      };
+      localStorage.setItem(LICENSE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+    let licenseState = loadLicenseState();
+
+    function saveLicenseState() {
+      localStorage.setItem(LICENSE_KEY, JSON.stringify(licenseState));
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '—';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('pt-BR');
+    }
+
+    function renderLicenseStatus() {
+      const badge = document.getElementById('licStatusBadge');
+      const planEl = document.getElementById('licPlanName');
+      const expEl = document.getElementById('licExpiryDate');
+      if (!badge || !planEl || !expEl) return;
+
+      const now = new Date();
+      const expDate = licenseState.expiresAt ? new Date(licenseState.expiresAt) : null;
+      const isExpired = expDate && expDate < now;
+
+      const displayStatus = isExpired ? 'Vencido' : (licenseState.status || 'Em Teste');
+      badge.textContent = displayStatus;
+      badge.className = 'license-badge ' + (displayStatus === 'Ativo' ? 'ativo' : (displayStatus === 'Vencido' ? 'vencido' : 'trial'));
+      planEl.textContent = licenseState.plan || 'Teste (7 dias)';
+      expEl.textContent = formatDateBR(licenseState.expiresAt);
+    }
+
+    function openLicenseModal(planName) {
+      const validPlan = LICENSE_PLANS[planName] ? planName : 'Semestral';
+      selectModalPlan(validPlan);
+      const modalInp = document.getElementById('modalLicenseKeyInput');
+      if (modalInp) modalInp.value = '';
+      document.getElementById('licenseModal').classList.remove('hidden');
+    }
+
+    function closeLicenseModal() {
+      document.getElementById('licenseModal').classList.add('hidden');
+    }
+
+    function selectModalPlan(planName) {
+      if (!LICENSE_PLANS[planName]) return;
+      selectedLicensePlan = planName;
+      ['Mensal', 'Semestral', 'Anual'].forEach(p => {
+        const pill = document.getElementById('licPill' + p);
+        if (pill) pill.classList.toggle('active', p === planName);
+      });
+      const info = LICENSE_PLANS[planName];
+      const summary = document.getElementById('licModalSummary');
+      if (summary) {
+        summary.textContent = `Plano selecionado: ${info.name} — ${info.price} (+${info.days} dias)`;
+      }
+    }
+
+    function copyPixKey() {
+      const inp = document.getElementById('pixKeyInput');
+      if (!inp) return;
+      inp.select();
+      document.execCommand('copy');
+      showToast('Chave Pix copiada com sucesso!');
+    }
+
+    function sendLicenseReceiptWhatsApp() {
+      const info = LICENSE_PLANS[selectedLicensePlan] || LICENSE_PLANS.Semestral;
+      const msg = `Olá! Gostaria de renovar a licença do aplicativo *Mercadinho Leal*.\nPlano escolhido: *${info.name}*\nValor: *${info.price}* (+${info.days} dias)\nEstou enviando o comprovante do Pix!`;
+      window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function applyLicenseActivation(keyStr, planName) {
+      const key = String(keyStr || '').trim();
+      if (!key) {
+        showToast('Digite ou cole uma chave de licença válida.');
+        return false;
+      }
+      const chosen = LICENSE_PLANS[planName] ? planName : 'Semestral';
+      const info = LICENSE_PLANS[chosen];
+      const now = new Date();
+      const currentExp = licenseState.expiresAt ? new Date(licenseState.expiresAt) : now;
+      const baseDate = currentExp > now ? currentExp : now;
+      const newExp = new Date(baseDate.getTime());
+      newExp.setDate(newExp.getDate() + info.days);
+
+      licenseState = {
+        status: 'Ativo',
+        plan: `${info.name} (${info.price})`,
+        expiresAt: newExp.toISOString(),
+        key
+      };
+      saveLicenseState();
+      renderLicenseStatus();
+      showToast(`Licença ${info.name} ativada até ${formatDateBR(newExp.toISOString())}!`);
+      return true;
+    }
+
+    function activateLicenseFromConfig() {
+      const inp = document.getElementById('directLicenseKeyInput');
+      if (applyLicenseActivation(inp?.value, selectedLicensePlan)) {
+        inp.value = '';
+      }
+    }
+
+    function confirmLicenseActivation() {
+      const inp = document.getElementById('modalLicenseKeyInput');
+      if (applyLicenseActivation(inp?.value, selectedLicensePlan)) {
+        inp.value = '';
+        closeLicenseModal();
+      }
+    }
+
     /* CART */
     function addToCart(id) {
       const p = state.products.find(x => x.id === id);
@@ -1619,6 +2621,30 @@
       saveState();
       updateCartBadge();
       showToast(`${p.name} adicionado ao carrinho!`);
+    }
+    function updateCartItemQty(id, delta) {
+      const idx = state.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      updateCartBadge();
+      openCartModal();
+    }
+    function removeCartItem(id) {
+      state.cart = state.cart.filter(c => c.id !== id);
+      saveState();
+      updateCartBadge();
+      openCartModal();
+      showToast('Item removido do carrinho.');
+    }
+    function cancelCartPurchase() {
+      if (!confirm('Deseja realmente cancelar a compra e esvaziar o carrinho?')) return;
+      state.cart = [];
+      saveState();
+      updateCartBadge();
+      openCartModal();
+      showToast('Compra cancelada e carrinho esvaziado.');
     }
     function updateCartBadge() {
       const total = state.cart.reduce((s, i) => s + i.qty, 0);
@@ -1631,10 +2657,48 @@
       } else {
         const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
         const del = state.config.deliveryFee || 0;
+        const total = sub + del;
+        const scrCfg = state.scratchConfig || DEFAULT_SCRATCH_CONFIG;
+        const minP = Number(scrCfg.minPurchase) || 100;
+        const missing = Math.max(0, minP - total);
+        const pct = minP > 0 ? Math.min(100, Math.round((total / minP) * 100)) : 100;
+        const scratchBox = scrCfg.enabled ? `
+          <div class="scratch-progress-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;">
+              <span>🎰 Raspadinha ${scrCfg.titleName || getActiveStoreObj().name}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="scratch-progress-track">
+              <div class="scratch-progress-fill" style="width:${pct}%;"></div>
+            </div>
+            ${missing > 0
+              ? `<div style="font-size:11px;margin-top:5px;color:#FDE047;">Faltam <strong>${BRL(missing)}</strong> para ganhar 1 Raspadinha!</div>`
+              : `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                   <span class="scratch-unlock-badge">🏆 Meta atingida! Raspadinha liberada</span>
+                   <button type="button" class="btn btn-yellow" style="padding:4px 10px;font-size:11px;" onclick="closeCartModal();openScratchModal(false);">Raspar Agora</button>
+                 </div>`
+            }
+          </div>
+        ` : '';
+
         body.innerHTML = `
-          ${state.cart.map(i => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #E2E8F0;font-size:13px;"><span>${i.qty}x ${i.name}</span><strong>${BRL(i.price * i.qty)}</strong></div>`).join('')}
-          <div style="margin-top:10px;font-size:13px;">Entrega: <strong>${BRL(del)}</strong></div>
-          <div style="font-size:15px;font-weight:900;color:#0D2B8C;margin-bottom:10px;">Total: ${BRL(sub + del)}</div>
+          ${state.cart.map(i => `
+            <div class="cart-item-row">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;color:#0F172A;">${i.name}</div>
+                <div style="font-size:11px;color:#64748B;">${BRL(i.price)} un. • <strong>${BRL(i.price * i.qty)}</strong></div>
+              </div>
+              <div class="cart-qty-ctrl">
+                <button type="button" class="cart-qty-btn" onclick="updateCartItemQty('${i.id}', -1)" title="Diminuir">−</button>
+                <span style="min-width:18px;text-align:center;font-weight:800;font-size:12px;">${i.qty}</span>
+                <button type="button" class="cart-qty-btn" onclick="updateCartItemQty('${i.id}', 1)" title="Aumentar">+</button>
+              </div>
+              <button type="button" class="cart-trash-btn" onclick="removeCartItem('${i.id}')" title="Remover item">🗑️</button>
+            </div>
+          `).join('')}
+          ${scratchBox}
+          <div style="margin-top:8px;font-size:13px;">Entrega: <strong>${BRL(del)}</strong></div>
+          <div style="font-size:15px;font-weight:900;color:#0D2B8C;margin-bottom:10px;">Total: ${BRL(total)}</div>
           <div style="margin-bottom:10px;">
             <label class="field-label">Forma de Pagamento</label>
             <select id="cartPayMethod" class="input" onchange="toggleTrocoField()">
@@ -1649,6 +2713,7 @@
             <input id="cartTroco" class="input" placeholder="Ex: R$ 50,00" />
           </div>
           <button type="button" class="btn btn-green" style="width:100%;" onclick="sendCartWhatsApp()">Finalizar no WhatsApp</button>
+          <button type="button" class="btn btn-outline" style="width:100%;margin-top:8px;color:#B91C1C;border-color:#FECACA;background:#FEF2F2;" onclick="cancelCartPurchase()">Cancelar compra (Esvaziar carrinho)</button>
         `;
       }
       document.getElementById('cartModal').classList.remove('hidden');
@@ -1668,9 +2733,562 @@
       const troco = document.getElementById('cartTroco')?.value?.trim() || '';
       const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
       const del = state.config.deliveryFee || 0;
+      const total = sub + del;
       const items = state.cart.map(i => `• ${i.qty}x ${i.name} (${BRL(i.price * i.qty)})`).join('\n');
       const payLine = `Pagamento: ${pay}${pay === 'Dinheiro' && troco ? ' (Troco para ' + troco + ')' : ''}`;
-      window.open(`https://wa.me/${d}?text=${encodeURIComponent('Olá! Meu pedido no Mercadinho Leal:\n' + items + '\nEntrega: ' + BRL(del) + '\nTotal: ' + BRL(sub + del) + '\n' + payLine)}`, '_blank');
+      const storeName = getActiveStoreObj().name || 'Mercadinho Leal';
+      window.open(`https://wa.me/${d}?text=${encodeURIComponent(`Olá! Meu pedido no ${storeName}:\n${items}\nEntrega: ${BRL(del)}\nTotal: ${BRL(total)}\n${payLine}`)}`, '_blank');
+
+      const scrCfg = state.scratchConfig || DEFAULT_SCRATCH_CONFIG;
+      if (scrCfg.enabled && total >= (Number(scrCfg.minPurchase) || 100)) {
+        closeCartModal();
+        setTimeout(() => openScratchModal(false), 350);
+      }
+    }
+    let selectedScratchPrizeIdx = null;
+
+    function renderScratchConfigUI() {
+      const cfg = state.scratchConfig || DEFAULT_SCRATCH_CONFIG;
+      const en = document.getElementById('scrEnabled');
+      const tn = document.getElementById('scrTitleName');
+      const mp = document.getElementById('scrMinPurchase');
+      const wc = document.getElementById('scrWinChance');
+      if (en) en.checked = Boolean(cfg.enabled);
+      if (tn) tn.value = cfg.titleName || getActiveStoreObj().name || 'Mercadinho Leal';
+      if (mp) mp.value = Number(cfg.minPurchase) || 100;
+      if (wc) wc.value = Number(cfg.winChance) || 40;
+      const listEl = document.getElementById('scrPrizesList');
+      if (listEl) {
+        listEl.innerHTML = (cfg.prizes || []).map((p, idx) => `
+          <span class="prize-chip ${selectedScratchPrizeIdx === idx ? 'selected' : ''}" onclick="selectScratchPrize(${idx})" title="Clique para editar ou selecionar">
+            <span>${p.emoji || '🎁'}</span>
+            <span>${p.text}</span>
+            <button type="button" style="border:none;background:none;color:${selectedScratchPrizeIdx === idx ? '#FFD400' : '#B91C1C'};font-weight:900;padding:0 2px;" onclick="event.stopPropagation();removeScratchPrize(${idx})" title="Remover">×</button>
+          </span>
+        `).join('');
+      }
+      const addBtn = document.getElementById('scrAddPrizeBtn');
+      const cancelBtn = document.getElementById('scrCancelEditBtn');
+      if (addBtn) addBtn.textContent = selectedScratchPrizeIdx !== null ? '💾 Atualizar Prêmio' : '+ Adicionar Prêmio';
+      if (cancelBtn) cancelBtn.classList.toggle('hidden', selectedScratchPrizeIdx === null);
+    }
+    function selectScratchPrize(idx) {
+      const cfg = state.scratchConfig || DEFAULT_SCRATCH_CONFIG;
+      const p = cfg.prizes[idx];
+      if (!p) return;
+      selectedScratchPrizeIdx = idx;
+      document.getElementById('scrNewPrizeEmoji').value = p.emoji || '🎁';
+      document.getElementById('scrNewPrizeText').value = p.text || '';
+      document.getElementById('scrNewPrizeText').focus();
+      renderScratchConfigUI();
+      showToast(`Prêmio selecionado: ${p.emoji || '🎁'} ${p.text}`);
+    }
+    function cancelEditScratchPrize() {
+      selectedScratchPrizeIdx = null;
+      document.getElementById('scrNewPrizeEmoji').value = '';
+      document.getElementById('scrNewPrizeText').value = '';
+      renderScratchConfigUI();
+    }
+    function addScratchPrize() {
+      const em = document.getElementById('scrNewPrizeEmoji').value.trim() || '🎁';
+      const tx = document.getElementById('scrNewPrizeText').value.trim();
+      if (!tx) return showToast('Digite o texto do prêmio.');
+      if (!state.scratchConfig) state.scratchConfig = structuredClone(DEFAULT_SCRATCH_CONFIG);
+      if (selectedScratchPrizeIdx !== null && state.scratchConfig.prizes[selectedScratchPrizeIdx]) {
+        state.scratchConfig.prizes[selectedScratchPrizeIdx] = { emoji: em, text: tx };
+        selectedScratchPrizeIdx = null;
+        showToast('Prêmio atualizado!');
+      } else {
+        state.scratchConfig.prizes.push({ emoji: em, text: tx });
+        showToast('Prêmio adicionado e já clicável!');
+      }
+      saveState();
+      document.getElementById('scrNewPrizeEmoji').value = '';
+      document.getElementById('scrNewPrizeText').value = '';
+      renderScratchConfigUI();
+    }
+    function removeScratchPrize(idx) {
+      const cfg = state.scratchConfig || DEFAULT_SCRATCH_CONFIG;
+      if (cfg.prizes.length <= 1) return showToast('Mantenha pelo menos 1 prêmio.');
+      cfg.prizes.splice(idx, 1);
+      if (selectedScratchPrizeIdx === idx) selectedScratchPrizeIdx = null;
+      else if (selectedScratchPrizeIdx !== null && selectedScratchPrizeIdx > idx) selectedScratchPrizeIdx -= 1;
+      saveState();
+      renderScratchConfigUI();
+      showToast('Prêmio removido.');
+    }
+    function renderScratchReport() {
+      const hist = Array.isArray(state.scratchHistory) ? state.scratchHistory : [];
+      const total = hist.length;
+      const won = hist.filter(h => h.won).length;
+      const lost = total - won;
+      const rate = total ? Math.round((won / total) * 100) : 0;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+      setText('scrStatTotal', total);
+      setText('scrStatWon', won);
+      setText('scrStatLost', lost);
+      setText('scrStatRate', `${rate}%`);
+    }
+    function toggleScratchRedeemed(id) {
+      state.scratchHistory = (state.scratchHistory || []).map(h =>
+        h.id === id ? { ...h, redeemed: !h.redeemed } : h
+      );
+      saveState();
+      renderScratchReport();
+    }
+    function clearScratchHistory() {
+      if (!confirm('Limpar todo o histórico de movimentações da raspadinha?')) return;
+      state.scratchHistory = [];
+      saveState();
+      renderScratchReport();
+      showToast('Relatório da raspadinha limpo.');
+    }
+    function exportScratchCSV() {
+      const hist = Array.isArray(state.scratchHistory) ? state.scratchHistory : [];
+      const rows = [
+        ['Data', 'Tipo', 'Resultado', 'Prêmio', 'Cupom', 'Resgatado'],
+        ...hist.map(h => [
+          new Date(h.date).toLocaleString('pt-BR'),
+          h.isTest ? 'Teste' : 'Compra',
+          h.won ? 'Premiada' : 'Não sorteada',
+          h.prize || '',
+          h.code || '',
+          h.redeemed ? 'Sim' : 'Não'
+        ])
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio-raspadinha-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV exportada!');
+    }
+    function saveScratchConfig() {
+      if (!state.scratchConfig) state.scratchConfig = structuredClone(DEFAULT_SCRATCH_CONFIG);
+      state.scratchConfig.enabled = document.getElementById('scrEnabled').checked;
+      state.scratchConfig.titleName = document.getElementById('scrTitleName').value.trim() || getActiveStoreObj().name || 'Mercadinho Leal';
+      state.scratchConfig.minPurchase = parseFloat(document.getElementById('scrMinPurchase').value) || 100;
+      state.scratchConfig.winChance = Math.max(0, Math.min(100, parseFloat(document.getElementById('scrWinChance').value) || 40));
+      saveState();
+      showToast('Configurações da Raspadinha salvas!');
+    }
+
+    function generateCouponCode(storeName) {
+      const prefix = String(storeName || 'LEAL').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4) || 'LEAL';
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return `${prefix}-${code}`;
+    }
+
+    function openScratchModal(isTest = false) {
+      const cfg = state.scratchConfig || DEFAULT_SCRATCH_CONFIG;
+      const titleName = cfg.titleName || getActiveStoreObj().name || 'Mercadinho Leal';
+      document.getElementById('scratchModalTitle').textContent = `🎰 Raspadinha ${titleName}`;
+      document.getElementById('scratchResultBox').classList.add('hidden');
+      document.getElementById('scratchRevealedCount').textContent = '0';
+
+      const prizes = (cfg.prizes && cfg.prizes.length) ? cfg.prizes : DEFAULT_SCRATCH_CONFIG.prizes;
+      const roll = Math.random() * 100;
+      const isWin = isTest ? roll < Math.max(50, Number(cfg.winChance) || 40) : roll < (Number(cfg.winChance) || 40);
+      const winningPrize = isWin ? prizes[Math.floor(Math.random() * prizes.length)] : null;
+      scratchSession.isTest = Boolean(isTest);
+      let cells = [];
+      if (isWin) {
+        for (let i = 0; i < 3; i++) cells.push({ ...winningPrize, isWinner: true });
+        const pool = [...prizes.filter(p => p.text !== winningPrize.text), ...SCRATCH_FILLER_SYMBOLS];
+        let counts = {};
+        let idx = 0;
+        while (cells.length < 9) {
+          const cand = pool[(idx++) % pool.length];
+          if ((counts[cand.text] || 0) < 2) {
+            counts[cand.text] = (counts[cand.text] || 0) + 1;
+            cells.push({ ...cand, isWinner: false });
+          }
+        }
+      } else {
+        const pool = [...prizes, ...SCRATCH_FILLER_SYMBOLS];
+        let counts = {};
+        let guard = 0;
+        while (cells.length < 9 && guard < 100) {
+          guard++;
+          const cand = pool[Math.floor(Math.random() * pool.length)];
+          if ((counts[cand.text] || 0) < 2) {
+            counts[cand.text] = (counts[cand.text] || 0) + 1;
+            cells.push({ ...cand, isWinner: false });
+          }
+        }
+      }
+      cells.sort(() => Math.random() - 0.5);
+
+      scratchSession = {
+        isWin,
+        winningPrize,
+        cells,
+        revealed: new Set(),
+        finished: false,
+        isTest: Boolean(isTest),
+        couponCode: isWin ? generateCouponCode(titleName) : ''
+      };
+
+      const grid = document.getElementById('scratchGrid');
+      grid.innerHTML = cells.map((c, i) => `
+        <div id="scrCell_${i}" class="scratch-cell">
+          <div class="scratch-cell-content">
+            <div class="scratch-cell-emoji">${c.emoji}</div>
+            <div class="scratch-cell-text">${c.text}</div>
+          </div>
+          <canvas id="scrCanvas_${i}" width="120" height="82"></canvas>
+        </div>
+      `).join('');
+
+      document.getElementById('scratchModal').classList.remove('hidden');
+
+      cells.forEach((_, i) => initScratchCanvas(i));
+    }
+
+    function initScratchCanvas(index) {
+      const canvas = document.getElementById(`scrCanvas_${index}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#CBD5E1');
+      grad.addColorStop(0.5, '#F8FAFC');
+      grad.addColorStop(1, '#94A3B8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0D2B8C';
+      ctx.font = '900 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RASPE AQUI', canvas.width / 2, canvas.height / 2 + 4);
+
+      let drawing = false;
+      const scratchAt = (ev) => {
+        if (!drawing || scratchSession.revealed.has(index)) return;
+        const rect = canvas.getBoundingClientRect();
+        const pt = ev.touches ? ev.touches[0] : ev;
+        const x = (pt.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (pt.clientY - rect.top) * (canvas.height / rect.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 16, 0, Math.PI * 2);
+        ctx.fill();
+        checkScratchPercent(index, canvas, ctx);
+      };
+
+      canvas.addEventListener('mousedown', (e) => { drawing = true; scratchAt(e); });
+      canvas.addEventListener('mousemove', scratchAt);
+      window.addEventListener('mouseup', () => { drawing = false; });
+
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); drawing = true; scratchAt(e); }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); scratchAt(e); }, { passive: false });
+      canvas.addEventListener('touchend', () => { drawing = false; });
+    }
+
+    function checkScratchPercent(index, canvas, ctx) {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      const total = data.length / 4;
+      for (let i = 3; i < data.length; i += 16) {
+        if (data[i] < 128) cleared++;
+      }
+      if ((cleared / (total / 4)) > 0.38) {
+        markCellRevealed(index);
+      }
+    }
+
+    function markCellRevealed(index) {
+      if (scratchSession.revealed.has(index)) return;
+      scratchSession.revealed.add(index);
+      const canvas = document.getElementById(`scrCanvas_${index}`);
+      if (canvas) canvas.style.display = 'none';
+      document.getElementById('scratchRevealedCount').textContent = String(scratchSession.revealed.size);
+      if (scratchSession.revealed.size >= 9 && !scratchSession.finished) {
+        finishScratchGame();
+      }
+    }
+
+    function revealAllScratchCells() {
+      for (let i = 0; i < 9; i++) markCellRevealed(i);
+    }
+
+    function finishScratchGame() {
+      scratchSession.finished = true;
+      const box = document.getElementById('scratchResultBox');
+      box.classList.remove('hidden');
+      const titleName = (state.scratchConfig && state.scratchConfig.titleName) || getActiveStoreObj().name || 'Mercadinho Leal';
+
+      if (scratchSession.isWin && scratchSession.winningPrize) {
+        scratchSession.cells.forEach((c, i) => {
+          if (c.isWinner) document.getElementById(`scrCell_${i}`)?.classList.add('win-highlight');
+        });
+        state.scratchHistory.unshift({
+          id: 'scr_' + Date.now(),
+          code: scratchSession.couponCode,
+          prize: `${scratchSession.winningPrize.emoji} ${scratchSession.winningPrize.text}`,
+          prizeText: scratchSession.winningPrize.text,
+          won: true,
+          redeemed: false,
+          isTest: Boolean(scratchSession.isTest),
+          date: new Date().toISOString()
+        });
+        saveState();
+        renderScratchReport();
+        box.innerHTML = `
+          <div style="font-size:15px;font-weight:900;color:#FDE047;">🎉 PARABÉNS! VOCÊ GANHOU!</div>
+          <div style="font-size:13px;margin-top:4px;">Prêmio: <strong>${scratchSession.winningPrize.emoji} ${scratchSession.winningPrize.text}</strong></div>
+          <div class="scratch-coupon-code">${scratchSession.couponCode}</div>
+          <div style="font-size:10.5px;color:#E2E8F0;margin-bottom:8px;">Cupom salvo! Apresente na sua próxima compra no <strong>${titleName}</strong>.</div>
+          <button type="button" class="btn btn-green" style="width:100%;" onclick="sendCouponWhatsApp()">📲 Enviar Cupom no WhatsApp</button>
+        `;
+      } else {
+        state.scratchHistory.unshift({
+          id: 'scr_' + Date.now(),
+          code: '—',
+          prize: 'Não sorteada',
+          prizeText: '',
+          won: false,
+          redeemed: false,
+          isTest: Boolean(scratchSession.isTest),
+          date: new Date().toISOString()
+        });
+        saveState();
+        renderScratchReport();
+        box.innerHTML = `
+          <div style="font-size:14px;font-weight:900;color:#FDE047;">😔 Não foi desta vez!</div>
+          <div style="font-size:12px;color:#E2E8F0;margin-top:4px;">Continue comprando no <strong>${titleName}</strong> para ganhar novas raspadinhas!</div>
+        `;
+      }
+    }
+
+    /* ===== SORTEIOS AO VIVO (PAINEL DE TV) ===== */
+    function renderRaffleConfigUI() {
+      const rc = state.raffleConfig || defaultState.raffleConfig;
+      const en = document.getElementById('rafEnabled');
+      const ti = document.getElementById('rafTitle');
+      const dt = document.getElementById('rafDateTime');
+      const mp = document.getElementById('rafMinPurchase');
+      const ch = document.getElementById('rafChannels');
+      if (en) en.checked = rc.enabled !== false;
+      if (ti) ti.value = rc.title || 'Cesta Básica Gigante';
+      if (dt) dt.value = rc.dateTime || '';
+      if (mp) mp.value = Number(rc.minPurchase) || 300;
+      if (ch) ch.value = rc.channels || 'Plataforma, Instagram, YouTube';
+    }
+    function saveRaffleConfig() {
+      state.raffleConfig = {
+        enabled: document.getElementById('rafEnabled').checked,
+        title: document.getElementById('rafTitle').value.trim() || 'Sorteio Especial',
+        dateTime: document.getElementById('rafDateTime').value,
+        minPurchase: parseFloat(document.getElementById('rafMinPurchase').value) || 300,
+        channels: document.getElementById('rafChannels').value.trim() || 'Plataforma'
+      };
+      saveState();
+      showToast('Configurações do sorteio salvas!');
+    }
+    document.getElementById('raffleTicketForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('rafClientName').value.trim();
+      const phone = document.getElementById('rafClientPhone').value.trim();
+      const val = parseFloat(document.getElementById('rafPurchaseVal').value) || 0;
+      const min = Number(state.raffleConfig?.minPurchase) || 300;
+      const qty = Math.max(1, Math.floor(val / min));
+      if (!Array.isArray(state.raffleTickets)) state.raffleTickets = [];
+      const nums = [];
+      for (let i = 0; i < qty; i++) {
+        const num = String(state.raffleTickets.length + 1).padStart(2, '0');
+        state.raffleTickets.push({ num, name, phone, date: new Date().toISOString() });
+        nums.push(num);
+      }
+      saveState();
+      e.target.reset();
+      document.getElementById('rafPurchaseVal').value = min;
+      showToast(`🎟️ Gerado(s) ${qty} número(s) para ${name}: ${nums.join(', ')}`);
+    });
+    function openRaffleTV() {
+      renderRaffleTVContent();
+      document.getElementById('raffleTVModal').classList.remove('hidden');
+    }
+    function closeRaffleTV() {
+      document.getElementById('raffleTVModal').classList.add('hidden');
+    }
+    function renderRaffleTVContent() {
+      const rc = state.raffleConfig || defaultState.raffleConfig;
+      const tickets = Array.isArray(state.raffleTickets) ? state.raffleTickets : [];
+      const drawn = Array.isArray(state.raffleDrawn) ? state.raffleDrawn : [];
+      document.getElementById('rafTvTitle').textContent = rc.title || 'Sorteio Especial Mercadinho Leal';
+      const dtFmt = rc.dateTime ? new Date(rc.dateTime).toLocaleString('pt-BR') : 'A definir';
+      document.getElementById('rafTvMeta').textContent = `Data/Hora: ${dtFmt} • Canais: ${rc.channels || 'Plataforma'}`;
+      document.getElementById('rafTicketsCount').textContent = String(tickets.length);
+      document.getElementById('rafRuleMin').textContent = BRL(rc.minPurchase || 300);
+      document.getElementById('rafDrawnCount').textContent = String(drawn.length);
+      document.getElementById('rafDrawnList').innerHTML = drawn.map(d => `<span class="raffle-mini-ball">${d.num}</span>`).join('');
+      const wList = document.getElementById('rafWinnersList');
+      if (!drawn.length) {
+        wList.innerHTML = `<div style="color:#94A3B8;font-size:12px;text-align:center;padding:24px 0;">Nenhum ganhador sorteado ainda.</div>`;
+      } else {
+        wList.innerHTML = drawn.map(d => `
+          <div class="raffle-winner-item">
+            <div>
+              <div style="font-size:13px;font-weight:900;color:#FFD400;">Bola #${d.num} — ${d.name || 'Número Livre'}</div>
+              <div style="font-size:10.5px;color:#E2E8F0;">${d.msg || 'Parabéns! Você foi sorteado(a)!'}</div>
+            </div>
+            <button type="button" class="btn btn-green" style="padding:4px 8px;font-size:11px;" onclick="sendRaffleWinnerWhatsApp('${d.num}','${String(d.name || '').replace(/'/g, '')}','${String(d.phone || '').replace(/\D/g, '')}')">Avisar</button>
+          </div>
+        `).join('');
+      }
+    }
+    let raffleSpinning = false;
+    function runLiveRaffleDraw() {
+      if (raffleSpinning) return;
+      raffleSpinning = true;
+      const ball = document.getElementById('rafMainBall');
+      const status = document.getElementById('rafStatusMsg');
+      const btn = document.getElementById('rafDrawBtn');
+      ball.classList.add('spinning');
+      btn.disabled = true;
+      status.textContent = 'Girando o globo... 🍀';
+      if (!Array.isArray(state.raffleDrawn)) state.raffleDrawn = [];
+      const drawnNums = new Set(state.raffleDrawn.map(x => x.num));
+      const tickets = Array.isArray(state.raffleTickets) ? state.raffleTickets : [];
+      const availTickets = tickets.filter(t => !drawnNums.has(t.num));
+
+      let ticks = 0;
+      const timer = setInterval(() => {
+        ticks++;
+        ball.textContent = String(Math.floor(Math.random() * 99) + 1).padStart(2, '0');
+        if (ticks >= 18) {
+          clearInterval(timer);
+          ball.classList.remove('spinning');
+          let chosen;
+          if (availTickets.length) {
+            chosen = availTickets[Math.floor(Math.random() * availTickets.length)];
+          } else {
+            let n = String(Math.floor(Math.random() * 99) + 1).padStart(2, '0');
+            chosen = { num: n, name: 'Participante', phone: '' };
+          }
+          const msg = `🎉 Parabéns ${chosen.name}! Seu número ${chosen.num} foi sorteado no ${state.raffleConfig?.title || 'Sorteio Especial'}!`;
+          state.raffleDrawn.unshift({ ...chosen, msg, date: new Date().toISOString() });
+          saveState();
+          ball.textContent = chosen.num;
+          status.textContent = `🏆 Sorteado: Bola #${chosen.num} — ${chosen.name}!`;
+          btn.disabled = false;
+          raffleSpinning = false;
+          renderRaffleTVContent();
+          showToast(msg);
+        }
+      }, 90);
+    }
+    function sendRaffleWinnerWhatsApp(num, name, phone) {
+      const msg = `🎉 *PARABÉNS ${name}!*\nSeu número *#${num}* foi sorteado em *${state.raffleConfig?.title || 'Sorteio Mercadinho Leal'}*!\nEntre em contato com o caixa para retirar seu prêmio.`;
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://web.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+    function resetRaffleDraw() {
+      if (!confirm('Deseja reiniciar os números sorteados desta transmissão?')) return;
+      state.raffleDrawn = [];
+      saveState();
+      document.getElementById('rafMainBall').textContent = '??';
+      document.getElementById('rafStatusMsg').textContent = 'Pronto para sortear!';
+      renderRaffleTVContent();
+    }
+
+    /* ===== MULTI-LOJAS & SINCRONIZAÇÃO (.json) ===== */
+    function renderMultiStoreUI() {
+      const sel = document.getElementById('activeStoreSelect');
+      if (!sel) return;
+      sel.innerHTML = storesRegistry.map(s => `<option value="${s.id}" ${s.id === activeStoreId ? 'selected' : ''}>${s.name} (${s.id})</option>`).join('');
+    }
+    function switchActiveStore(storeId) {
+      if (!storeId || storeId === activeStoreId) return;
+      activeStoreId = storeId;
+      localStorage.setItem(ACTIVE_STORE_ID_KEY, activeStoreId);
+      state = loadState();
+      const storeObj = getActiveStoreObj();
+      if (!state.config.whatsapp && storeObj.whatsapp) state.config.whatsapp = storeObj.whatsapp;
+      document.getElementById('cfgWhatsapp').value = state.config.whatsapp || '';
+      document.getElementById('cfgDelivery').value = state.config.deliveryFee || 0;
+      renderCatBar();
+      renderStorefront();
+      renderAdminTables();
+      renderScratchConfigUI();
+      renderMultiStoreUI();
+      renderMarquee();
+      updateCartBadge();
+      showToast(`Loja ativa alterada para: ${storeObj.name}`);
+    }
+    document.getElementById('newStoreForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newStoreName').value.trim();
+      const wa = document.getElementById('newStoreWhatsapp').value.trim();
+      let rawKey = document.getElementById('newStoreKey').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!rawKey) rawKey = 'loja_' + Date.now();
+      if (storesRegistry.some(s => s.id === rawKey)) return showToast('Já existe uma loja com essa chave/ID.');
+      storesRegistry.push({ id: rawKey, name, whatsapp: wa });
+      localStorage.setItem(STORES_REGISTRY_KEY, JSON.stringify(storesRegistry));
+      e.target.reset();
+      switchActiveStore(rawKey);
+      showToast(`Nova loja "${name}" cadastrada e ativada!`);
+    });
+    function exportStoreBackup() {
+      const storeObj = getActiveStoreObj();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        store: storeObj,
+        state,
+        fiadosVault: readAdminFiadosVault()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-${storeObj.id}-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup (.json) exportado com sucesso!');
+    }
+    function importStoreBackup(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || !parsed.state) return showToast('Arquivo de backup inválido.');
+          state = {
+            ...structuredClone(defaultState),
+            ...parsed.state,
+            config: { ...defaultState.config, ...(parsed.state.config || {}) },
+            scratchConfig: {
+              ...structuredClone(DEFAULT_SCRATCH_CONFIG),
+              ...(parsed.state.scratchConfig || {})
+            }
+          };
+          saveState();
+          if (Array.isArray(parsed.fiadosVault) && canViewFiadosAdmin()) {
+            writeAdminFiadosVault(parsed.fiadosVault);
+          }
+          document.getElementById('cfgWhatsapp').value = state.config.whatsapp || '';
+          document.getElementById('cfgDelivery').value = state.config.deliveryFee || 0;
+          renderStorefront();
+          renderAdminTables();
+          renderScratchConfigUI();
+          renderMarquee();
+          updateCartBadge();
+          showToast('Backup importado e sincronizado com sucesso!');
+        } catch (_) {
+          showToast('Erro ao ler o arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
     }
 
     /* SHARE */
